@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企业客户续费跟进助手 Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --line: #e6eaf2;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --brand: #00b4b6;
+      --brand-dark: #0f8f90;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --chip: #eef6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: #0f172a;
+      color: white;
+      padding: 24px 18px;
+    }
+    .logo { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .subtitle { color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-bottom: 24px; }
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #e2e8f0;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .nav-btn.active, .nav-btn:hover { background: rgba(255,255,255,0.1); }
+    .tip-box {
+      margin-top: 28px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #dbeafe;
+    }
+    .content { padding: 28px; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .header p { margin: 6px 0 0; color: var(--muted); }
+    .actions { display: flex; gap: 10px; }
+    .btn {
+      border: 0;
+      background: var(--brand);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn.secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .kpi-value { font-size: 28px; font-weight: 800; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .chip {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active { background: #e6fffb; border-color: #99f6e4; color: #0f766e; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; background: #fafbfc; }
+    tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      gap: 6px;
+    }
+    .tag.high { background: #fff1f2; color: #b91c1c; }
+    .tag.mid { background: #fff7ed; color: #c2410c; }
+    .tag.low { background: #ecfeff; color: #0f766e; }
+    .link-btn {
+      border: 0;
+      background: none;
+      color: #0f766e;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      margin-right: 10px;
+    }
+    .layout-two {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 16px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .info-item {
+      background: #fafbfc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .info-item .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .info-item .value { font-size: 15px; font-weight: 700; }
+    .ai-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .ai-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .ai-list { margin: 0; padding-left: 18px; line-height: 1.7; color: #0f172a; }
+    .timeline-item {
+      border-left: 3px solid #d1fae5;
+      padding-left: 12px;
+      margin-bottom: 14px;
+    }
+    .timeline-item .time { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .timeline-item .main { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .timeline-item .desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .form-row { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .success-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 12px;
+      display: none;
+    }
+    .footer-note { margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .kpis, .layout-two, .grid-two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">续费跟进助手</div>
+      <div class="subtitle">面向 SaaS 销售与客户成功团队的最小可演示 Demo</div>
+      <button class="nav-btn active" data-target="dashboard">1. 续费看板</button>
+      <button class="nav-btn" data-target="customer">2. 客户 360 视图</button>
+      <button class="nav-btn" data-target="record">3. 跟进记录 + AI</button>
+      <div class="tip-box">
+        演示路径建议：
+        先展示高风险客户盘子 → 点进单客户详情 → 展示 AI Copilot 摘要 → 模拟新增跟进记录。
+      </div>
+    </aside>
+    <main class="content">
+      <div class="header">
+        <div>
+          <h1 id="page-title">续费看板</h1>
+          <p id="page-desc">统一查看未来 90 天到期客户，快速识别优先级与下一步动作。</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="resetBtn">重置演示</button>
+          <button class="btn" id="demoBtn">开始演示路径</button>
+        </div>
+      </div>
+
+      <section id="dashboard" class="screen active">
+        <div class="kpis">
+          <div class="card"><div class="kpi-label">未来 30 天到期客户</div><div class="kpi-value">18</div><div class="kpi-sub">其中高风险 6 个</div></div>
+          <div class="card"><div class="kpi-label">本周待跟进客户</div><div class="kpi-value">9</div><div class="kpi-sub">3 个已超 7 天未更新</div></div>
+          <div class="card"><div class="kpi-label">重点客户覆盖率</div><div class="kpi-value">72%</div><div class="kpi-sub">目标 85%</div></div>
+          <div class="card"><div class="kpi-label">AI 摘要使用率</div><div class="kpi-value">64%</div><div class="kpi-sub">试点团队上周数据</div></div>
+        </div>
+        <div class="filters">
+          <button class="chip active">全部客户</button>
+          <button class="chip">30天内到期</button>
+          <button class="chip">高风险</button>
+          <button class="chip">7天未跟进</button>
+          <button class="chip">由我负责</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>客户</th>
+              <th>到期时间</th>
+              <th>风险</th>
+              <th>最近活跃</th>
+              <th>最近跟进</th>
+              <th>AI 建议</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>海辰科技</strong><br><span style="color:#6b7280;font-size:12px;">企业协同版 / 120席</span></td>
+              <td>18 天后</td>
+              <td><span class="tag high">高风险</span></td>
+              <td>近14天活跃下降 35%</td>
+              <td>8 天前</td>
+              <td>先补齐使用价值，再约续费沟通</td>
+              <td>
+                <button class="link-btn" onclick="goCustomer()">查看详情</button>
+                <button class="link-btn" onclick="goRecord()">新增记录</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>博远咨询</strong><br><span style="color:#6b7280;font-size:12px;">标准版 / 48席</span></td>
+              <td>27 天后</td>
+              <td><span class="tag mid">需关注</span></td>
+              <td>活跃稳定</td>
+              <td>3 天前</td>
+              <td>可提前沟通增购场景</td>
+              <td>
+                <button class="link-btn" onclick="goCustomer()">查看详情</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>云启医疗</strong><br><span style="color:#6b7280;font-size:12px;">高级版 / 200席</span></td>
+              <td>11 天后</td>
+              <td><span class="tag high">高风险</span></td>
+              <td>连续2周登录下滑</td>
+              <td>10 天前</td>
+              <td>优先排查关键联系人变更</td>
+              <td>
+                <button class="link-btn" onclick="goCustomer()">查看详情</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>新橙教育</strong><br><span style="color:#6b7280;font-size:12px;">基础版 / 30席</span></td>
+              <td>43 天后</td>
+              <td><span class="tag low">稳定</span></td>
+              <td>活跃正常</td>
+              <td>2 天前</td>
+              <td>按标准模板推进即可</td>
+              <td>
+                <button class="link-btn" onclick="goCustomer()">查看详情</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="footer-note">
+          面试时可强调：这个页面的目标不是“展示所有数据”，而是先解决“谁该今天优先跟”的问题，所以把到期时间、风险状态、最近跟进和 AI 建议放在最前面。
+        </div>
+      </section>
+
+      <section id="customer" class="screen">
+        <div class="layout-two">
+          <div>
+            <div class="card" style="margin-bottom:16px;">
+              <div class="section-title">客户 360 视图：海辰科技</div>
+              <div class="grid-two">
+                <div class="info-item"><div class="label">合同状态</div><div class="value">18 天后到期</div></div>
+                <div class="info-item"><div class="label">套餐 / 席位</div><div class="value">企业协同版 / 120席</div></div>
+                <div class="info-item"><div class="label">年度合同金额</div><div class="value">¥168,000</div></div>
+                <div class="info-item"><div class="label">客户健康标签</div><div class="value">高风险 · 活跃下滑</div></div>
+                <div class="info-item"><div class="label">近30天活跃人数</div><div class="value">72 / 120</div></div>
+                <div class="info-item"><div class="label">近30天工单</div><div class="value">5 单，2 单与权限有关</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title">历史跟进记录</div>
+              <div class="timeline-item">
+                <div class="time">5月18日 · 客户成功 CSM</div>
+                <div class="main">完成使用回顾沟通</div>
+                <div class="desc">客户提到审批流程复杂，新员工上手慢，对续费持观望态度。</div>
+              </div>
+              <div class="timeline-item">
+                <div class="time">5月10日 · 销售 AE</div>
+                <div class="main">确认续费预算窗口</div>
+                <div class="desc">客户预算仍在，但需看到更多使用价值证明，预计 6 月上旬决策。</div>
+              </div>
+              <div class="timeline-item">
+                <div class="time">4月28日 · 客户成功 CSM</div>
+                <div class="main">发现关键管理员活跃下降</div>
+                <div class="desc">原管理员转岗，新管理员尚未完成系统培训。</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="ai-box" style="margin-bottom:16px;">
+              <div class="ai-title">AI Copilot：续费准备摘要</div>
+              <ul class="ai-list">
+                <li>客户将在 18 天后到期，属于本周优先跟进客户。</li>
+                <li>近 14 天使用活跃下降 35%，关键管理员发生变更。</li>
+                <li>最近 2 个工单与权限设置有关，可能影响团队体验。</li>
+                <li>客户并非预算不足，更关注“使用价值是否能持续体现”。</li>
+              </ul>
+            </div>
+            <div class="ai-box">
+              <div class="ai-title">AI Copilot：建议下一步动作</div>
+              <ul class="ai-list">
+                <li>先由 CSM 补做一次管理员培训，解决权限与上手问题。</li>
+                <li>销售沟通时优先呈现过去 3 个月跨部门协作活跃数据。</li>
+                <li>本周内完成一次联合沟通，避免仅谈价格导致客户压价。</li>
+              </ul>
+              <div style="margin-top:12px;">
+                <button class="btn" onclick="goRecord()">采纳建议并新增记录</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">
+          面试时可强调：这里不是做“AI 自动决策”，而是先把合同、活跃、工单、历史沟通整合，再用 Copilot 做低风险的摘要和建议，帮助销售更快准备续费沟通。
+        </div>
+      </section>
+
+      <section id="record" class="screen">
+        <div class="layout-two">
+          <div class="card">
+            <div class="section-title">新增跟进记录</div>
+            <div class="notice">演示点：先输入自由文本笔记，再点击“AI 整理纪要”，展示 Copilot 如何把零散信息转成结构化记录。</div>
+            <div class="form-row">
+              <label>客户</label>
+              <input value="海辰科技" readonly />
+            </div>
+            <div class="grid-two">
+              <div class="form-row">
+                <label>跟进方式</label>
+                <select>
+                  <option>电话沟通</option>
+                  <option>线下拜访</option>
+                  <option>飞书会议</option>
+                  <option>邮件</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>客户反馈类型</label>
+                <select>
+                  <option>待确认预算</option>
+                  <option>关注使用价值</option>
+                  <option>存在流失风险</option>
+                  <option>可推进续费</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>自由文本笔记</label>
+              <textarea id="rawNote">客户确认有续费预算，但担心团队最近使用率下降，想先看到管理员培训和权限问题的解决方案。建议本周由CSM补一次培训，下周再由销售推进商务沟通。</textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn secondary" onclick="generateSummary()">AI 整理纪要</button>
+              <button class="btn" onclick="saveRecord()">保存记录</button>
+            </div>
+            <div class="success-box" id="saveSuccess">
+              已保存跟进记录，并同步到客户时间线。面试时可强调：通过结构化记录，主管能看到客户状态变化，后续交接也不依赖个人聊天记录。
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title">AI 生成的结构化纪要</div>
+            <div class="form-row">
+              <label>沟通摘要</label>
+              <textarea id="summaryBox">点击“AI 整理纪要”后生成</textarea>
+            </div>
+            <div class="form-row">
+              <label>识别出的风险信号</label>
+              <textarea id="riskBox">点击“AI 整理纪要”后生成</textarea>
+            </div>
+            <div class="form-row">
+              <label>建议下一步动作</label>
+              <textarea id="nextBox">点击“AI 整理纪要”后生成</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">
+          这个页面是整个 demo 的 AI 感最强位置。重点不是“AI 很聪明”，而是“AI 能把一线销售低价值、重复的整理工作自动化，从而提升跟进沉淀率”。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const screens = document.querySelectorAll('.screen');
+    const buttons = document.querySelectorAll('.nav-btn');
+    const title = document.getElementById('page-title');
+    const desc = document.getElementById('page-desc');
+    const meta = {
+      dashboard: ['续费看板', '统一查看未来 90 天到期客户，快速识别优先级与下一步动作。'],
+      customer: ['客户 360 视图', '聚合合同、活跃、工单和历史沟通，让销售在 3-5 分钟内完成续费准备。'],
+      record: ['跟进记录 + AI', '把零散沟通内容整理成结构化纪要，沉淀可协作、可复盘的跟进数据。']
+    };
+
+    function showScreen(id) {
+      screens.forEach(s => s.classList.toggle('active', s.id === id));
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      title.textContent = meta[id][0];
+      desc.textContent = meta[id][1];
+    }
+
+    buttons.forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.target)));
+
+    function goCustomer() { showScreen('customer'); }
+    function goRecord() { showScreen('record'); }
+
+    function generateSummary() {
+      document.getElementById('summaryBox').value = '客户确认存在续费预算，但当前主要顾虑不是价格，而是团队最近使用率下降，以及管理员变更后权限与培训问题尚未解决。客户希望先看到使用价值恢复的方案，再进入商务续费讨论。';
+      document.getElementById('riskBox').value = '1. 关键管理员变更导致使用活跃下滑；\n2. 权限相关工单未完全闭环；\n3. 若本周未及时补救，客户可能把“体验问题”转化为续费压价理由。';
+      document.getElementById('nextBox').value = '1. 本周由 CSM 安排管理员培训并跟进权限问题；\n2. 销售准备近 3 个月协作活跃数据作为价值证明；\n3. 下周安排销售 + CSM 联合续费沟通。';
+    }
+
+    function saveRecord() {
+      document.getElementById('saveSuccess').style.display = 'block';
+    }
+
+    document.getElementById('demoBtn').addEventListener('click', () => showScreen('dashboard'));
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      showScreen('dashboard');
+      document.getElementById('summaryBox').value = '点击“AI 整理纪要”后生成';
+      document.getElementById('riskBox').value = '点击“AI 整理纪要”后生成';
+      document.getElementById('nextBox').value = '点击“AI 整理纪要”后生成';
+      document.getElementById('saveSuccess').style.display = 'none';
+      document.getElementById('rawNote').value = '客户确认有续费预算，但担心团队最近使用率下降，想先看到管理员培训和权限问题的解决方案。建议本周由CSM补一次培训，下周再由销售推进商务沟通。';
+    });
+  </script>
+</body>
+</html>

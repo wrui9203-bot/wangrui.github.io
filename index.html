@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王瑞个人网站 | Rui — AI Product Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#38BDF8',
+                        secondary: '#818CF8',
+                        accent: '#A5B4FC',
+                        dark: '#020617',
+                        darkGray: '#0B1327',
+                        lightGray: '#121C36'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            /* 稀疏网格 + 大块柔光，避免「密铺小方格」的廉价感 */
+            .bg-grid {
+                background-image:
+                    radial-gradient(ellipse 70% 45% at 20% 15%, rgba(56, 189, 248, 0.09), transparent 55%),
+                    radial-gradient(ellipse 55% 50% at 85% 75%, rgba(129, 140, 248, 0.07), transparent 52%),
+                    linear-gradient(rgba(56, 189, 248, 0.022) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(129, 140, 248, 0.018) 1px, transparent 1px);
+                background-size: 100% 100%, 100% 100%, 88px 88px, 88px 88px;
+            }
+            .bg-grid-soft {
+                background-image:
+                    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 58%),
+                    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(99, 102, 241, 0.05), transparent 50%),
+                    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148, 163, 184, 0.028) 1px, transparent 1px);
+                background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px;
+            }
+            .glass {
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                background: rgba(6, 11, 24, 0.72);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                box-shadow:
+                    0 0 0 1px rgba(56, 189, 248, 0.08),
+                    0 24px 90px rgba(0, 0, 0, 0.48);
+            }
+            .border-refined {
+                border: 1px solid rgba(255, 255, 255, 0.11);
+                box-shadow:
+                    0 0 0 1px rgba(56, 189, 248, 0.09),
+                    0 0 38px rgba(129, 140, 248, 0.06);
+            }
+            .border-refined:hover {
+                border-color: rgba(129, 140, 248, 0.35);
+                box-shadow:
+                    0 0 0 1px rgba(56, 189, 248, 0.18),
+                    0 0 60px rgba(129, 140, 248, 0.1),
+                    0 26px 90px rgba(0, 0, 0, 0.45);
+            }
+            .btn-primary {
+                background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.14));
+                border: 1px solid rgba(56, 189, 248, 0.45);
+            }
+        }
+        html.lang-en .i18n-zh { display: none !important; }
+        html:not(.lang-en) .i18n-en { display: none !important; }
+        #skill-graph canvas { display: block; width: 100%; height: 100%; outline: none; }
+        .magnetic { will-change: transform; transform: translate3d(0,0,0); }
+        .border-refined { will-change: transform, box-shadow, border-color; }
+        @media (min-width: 1024px) {
+            .pc-readable { font-size: 17px; }
+            .pc-readable .text-xs { font-size: 0.86rem !important; line-height: 1.5 !important; }
+            .pc-readable .text-sm { font-size: 0.98rem !important; line-height: 1.65 !important; }
+            .pc-readable .text-base { font-size: 1.08rem !important; line-height: 1.8 !important; }
+            .pc-readable .text-lg { font-size: 1.24rem !important; line-height: 1.72 !important; }
+            .pc-readable h2 { letter-spacing: 0.01em; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .magnetic { transform: none !important; }
+            #particles-bg { display: none !important; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="pc-readable font-inter bg-dark text-white overflow-x-hidden antialiased">
+    <div class="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_120%_80%_at_50%_-15%,rgba(56,189,248,0.14),transparent_55%),radial-gradient(ellipse_90%_60%_at_100%_30%,rgba(129,140,248,0.11),transparent_50%),radial-gradient(ellipse_70%_50%_at_0%_80%,rgba(30,58,138,0.2),transparent_45%)]"></div>
+    <div id="particles-bg" class="fixed inset-0 z-0 pointer-events-none opacity-[0.55]"></div>
+
+    <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/[0.06]">
+        <div class="container mx-auto px-4 sm:px-6 py-3 md:py-4 flex justify-between items-center">
+            <a href="#hero" class="font-poppins font-semibold text-lg tracking-tight group">
+                <span class="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">王瑞</span><span class="text-slate-400">.site</span>
+            </a>
+            <div class="hidden lg:flex items-center gap-10 text-sm">
+                <a href="#hero" class="text-white/70 hover:text-primary transition-colors tracking-wide nav-desktop"><span class="i18n-zh">首页</span><span class="i18n-en">Home</span></a>
+                <a href="#about" class="text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
+                <a href="#projects" class="text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">项目</span><span class="i18n-en">Projects</span></a>
+                <a href="#education" class="text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">教育</span><span class="i18n-en">Education</span></a>
+                <a href="#skills" class="text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">技能</span><span class="i18n-en">Skills</span></a>
+                <a href="#docs" class="hidden text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">文档</span><span class="i18n-en">Documents</span></a>
+                <a href="#contact" class="text-white/70 hover:text-primary transition-colors nav-desktop"><span class="i18n-zh">联系</span><span class="i18n-en">Contact</span></a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="button" id="lang-toggle" class="text-xs uppercase tracking-[0.2em] px-3 py-1.5 rounded-md border border-white/10 text-white/60 hover:text-primary hover:border-primary/35 transition-colors" aria-label="Switch language">中 / EN</button>
+                <button type="button" id="nav-open" class="lg:hidden text-white/80 p-2 rounded-md border border-white/10 hover:bg-white/5" aria-expanded="false" aria-controls="mobile-panel">
+                    <i class="fa fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-panel" class="lg:hidden hidden border-t border-white/[0.06] glass">
+            <div class="container mx-auto px-4 py-4 flex flex-col gap-1">
+                <a href="#hero" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">首页</span><span class="i18n-en">Home</span></a>
+                <a href="#about" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
+                <a href="#projects" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">项目</span><span class="i18n-en">Projects</span></a>
+                <a href="#education" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">教育</span><span class="i18n-en">Education</span></a>
+                <a href="#skills" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">技能</span><span class="i18n-en">Skills</span></a>
+                <a href="#docs" class="mobile-link hidden py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">文档</span><span class="i18n-en">Documents</span></a>
+                <a href="#contact" class="mobile-link py-3 px-2 rounded-lg hover:bg-white/5 text-white/85"><span class="i18n-zh">联系</span><span class="i18n-en">Contact</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="hero" class="min-h-screen flex flex-col justify-center relative pt-24 pb-16 md:pt-28">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-12 lg:gap-16">
+                <div class="lg:w-[55%] order-2 lg:order-1">
+                    <div class="hero-line h-px w-16 md:w-24 bg-gradient-to-r from-primary via-secondary to-primary/70 mb-8 origin-left opacity-90"></div>
+                    <p class="hero-reveal text-secondary/90 text-xs md:text-sm tracking-[0.35em] uppercase mb-4 font-medium">AI Product Manager</p>
+                    <h1 class="hero-reveal font-poppins font-semibold text-4xl sm:text-5xl md:text-6xl lg:text-[3.25rem] leading-tight mb-2">
+                        <span class="i18n-zh text-white">AI 产品经理</span>
+                        <span class="i18n-en text-white">AI Product Manager</span>
+                    </h1>
+                    <p class="hero-reveal text-2xl md:text-3xl font-light text-white/50 mb-6 font-poppins">
+                        <span class="text-white/80">王瑞</span>
+                        <span class="mx-2 text-white/30">/</span>
+                        <span class="text-primary">Rui</span>
+                    </p>
+                    <p class="hero-reveal text-white/55 text-base md:text-lg leading-relaxed max-w-xl mb-10 font-light">
+                        <span class="i18n-zh">聚焦 AI 产品方案与 Vibe Coding 落地，并行推进 AI 虚拟电台与 ToB 续费协同场景，以可运行 Demo 与数据验证产品判断。</span>
+                        <span class="i18n-en">AI product design plus vibe-coding delivery—shipping an AI radio and ToB renewal workflow, validated with live demos and funnel data.</span>
+                    </p>
+                    <div class="hero-reveal flex flex-wrap gap-2.5 mb-10">
+                        <span class="px-3 py-1.5 rounded-full text-xs md:text-sm border border-primary/25 bg-primary/5 text-primary/90 tracking-wide"><span class="i18n-zh">Rina FM · 24h AI 电台 · 8 时段 · 预加载调度</span><span class="i18n-en">Rina FM · 24h AI radio · 8 slots · prefetch scheduler</span></span>
+                        <span class="px-3 py-1.5 rounded-full text-xs md:text-sm border border-secondary/35 bg-secondary/10 text-secondary/95 tracking-wide"><span class="i18n-zh">续费助手 · 600+ 客户漏斗 · PRD + Demo</span><span class="i18n-en">Renewal assistant · 600+ funnel · PRD + demo</span></span>
+                        <span class="px-3 py-1.5 rounded-full text-xs md:text-sm border border-white/10 bg-white/[0.03] text-white/70 tracking-wide"><span class="i18n-zh">Vibe Coding · FastAPI · DeepSeek · MiniMax</span><span class="i18n-en">Vibe coding · FastAPI · DeepSeek · MiniMax</span></span>
+                        <span class="px-3 py-1.5 rounded-full text-xs md:text-sm border border-white/10 bg-white/[0.03] text-white/70 tracking-wide"><span class="i18n-zh">华南农业大学 · 英语本科 · 2021–2025</span><span class="i18n-en">SCAU · English BA · 2021–2025</span></span>
+                    </div>
+                    <div class="hero-reveal flex flex-wrap gap-4">
+                        <a href="#projects" class="btn-primary text-white font-medium px-8 py-3 rounded-lg transition hover:border-primary/60 text-sm md:text-base magnetic"><span class="i18n-zh">查看项目</span><span class="i18n-en">View projects</span></a>
+                        <a href="#contact" class="border border-white/15 text-white/85 font-medium px-8 py-3 rounded-lg hover:bg-white/[0.04] hover:border-primary/25 transition text-sm md:text-base magnetic"><span class="i18n-zh">联系我</span><span class="i18n-en">Contact</span></a>
+                    </div>
+                </div>
+                <div class="lg:w-[45%] flex justify-center order-1 lg:order-2">
+                    <div class="hero-photo relative flex flex-col items-center">
+                        <div class="relative w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-br from-primary/14 via-secondary/12 to-indigo-950/30 opacity-90"></div>
+                            <div class="relative w-full h-full rounded-full p-[2px] bg-gradient-to-br from-primary/45 via-secondary/25 to-indigo-500/35">
+                                <div class="w-full h-full rounded-full overflow-hidden bg-darkGray border border-white/[0.08]">
+                                    <img src="images/avatar.jpg" alt="王瑞 Rui" class="w-full h-full object-cover" id="avatar-img" width="512" height="512">
+                                </div>
+                            </div>
+                            <p id="avatar-fallback" class="hidden absolute inset-0 flex items-center justify-center text-center text-xs text-white/40 px-6 bg-darkGray rounded-full"><span class="i18n-zh">请将头像保存为 images/avatar.jpg</span><span class="i18n-en">Add images/avatar.jpg</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 hero-reveal opacity-0">
+            <a href="#about" class="flex flex-col items-center text-white/35 hover:text-primary/80 transition-colors text-xs tracking-[0.25em] uppercase">
+                <span class="mb-2"><span class="i18n-zh">滚动</span><span class="i18n-en">Scroll</span></span>
+                <i class="fa fa-angle-down opacity-60"></i>
+            </a>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 md:py-28 relative border-t border-white/[0.04]">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none opacity-50"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative max-w-3xl">
+            <h2 class="font-poppins text-3xl md:text-4xl font-semibold mb-2 text-white">
+                <span class="i18n-zh">关于我</span>
+                <span class="i18n-en">About</span>
+            </h2>
+            <p class="text-sm uppercase tracking-[0.28em] text-accent/85 mb-8">Profile</p>
+            <div class="space-y-6 text-white/65 leading-relaxed font-light text-base md:text-lg border-refined rounded-2xl p-8 md:p-10 bg-darkGray/40">
+                <ul class="i18n-zh space-y-4 list-disc pl-6 marker:text-primary/80">
+                    <li><strong class="text-white/95"><u>教育背景</u></strong>：<strong class="text-white/90">华南农业大学</strong>英语专业本科（2021.9–2025.6），具备跨语言沟通与文档输出能力，能将复杂 AI 技术方案转化为清晰的产品叙事。</li>
+                    <li><strong class="text-white/95"><u>AI 应用开发</u></strong>：独立搭建 <strong class="text-white/90">Rina FM</strong> 全栈 AI 虚拟电台（FastAPI + DeepSeek + MiniMax + 网易云 API），设计预生成调度架构，实现歌曲与主播串词秒级无缝衔接；熟悉 Web Audio API 混音与 8 时段氛围编排。</li>
+                    <li><strong class="text-white/95"><u>ToB 产品方案</u></strong>：独立完成 <strong class="text-white/90">企业客户续费跟进助手</strong>需求挖掘与 MVP 设计，基于 <strong class="text-primary/95">600+</strong> 续费窗口客户数据定位前中段管理失控问题，输出 PRD 骨架、流程架构与可交互 HTML Demo，并设计 AI Copilot 嵌入方案。</li>
+                    <li><strong class="text-white/95"><u>工具与方法</u></strong>：熟练使用 Cursor / Claude Code 进行 Vibe Coding；掌握 SQL / Excel / BI 数据分析、PRD 撰写、指标体系设计与可交互原型交付，注重倾听沟通与跨角色协同。</li>
+                </ul>
+                <ul class="i18n-en space-y-4 list-disc pl-6 marker:text-primary/80">
+                    <li><strong class="text-white/95"><u>Education</u></strong>: <strong class="text-white/90">South China Agricultural University</strong>, B.A. in English (2021.9–2025.6)—strong communication and documentation skills for translating AI tech into product narratives.</li>
+                    <li><strong class="text-white/95"><u>AI application dev</u></strong>: built <strong class="text-white/90">Rina FM</strong> end-to-end (FastAPI + DeepSeek + MiniMax + NetEase API) with prefetch scheduling for seamless song ↔ host transitions; Web Audio API mixing and 8 time-slot atmosphere design.</li>
+                    <li><strong class="text-white/95"><u>ToB product design</u></strong>: owned <strong class="text-white/90">renewal follow-up assistant</strong> discovery and MVP—<strong class="text-primary/95">600+</strong> customer funnel analysis, PRD skeleton, flow/IA, interactive HTML demo, and AI Copilot embedding plan.</li>
+                    <li><strong class="text-white/95"><u>Tools & methods</u></strong>: Cursor / Claude Code vibe coding; SQL / Excel / BI, PRD writing, metric design, interactive prototypes, and cross-role collaboration.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="py-20 md:py-28 relative">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none opacity-40"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="mb-14 md:mb-16">
+                <h2 class="font-poppins text-3xl md:text-4xl font-semibold text-white mb-2">
+                    <span class="i18n-zh">核心项目</span>
+                    <span class="i18n-en">Key Projects</span>
+                </h2>
+                <p class="text-white/40 text-base md:text-base font-light max-w-2xl">
+                    <span class="i18n-zh">聚焦 AI 虚拟电台 Rina FM 与 ToB 续费跟进助手两大项目：一个可运行全栈应用，一个数据驱动的产品方案与 Demo。</span>
+                    <span class="i18n-en">Two flagship projects: Rina FM (live AI radio stack) and a data-driven ToB renewal assistant (PRD + interactive demo).</span>
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                <article class="rounded-2xl overflow-hidden border-refined bg-darkGray/30 flex flex-col hover:border-primary/20 transition-colors duration-300 transition-transform hover:-translate-y-0.5 hover:shadow-[0_22px_70px_rgba(0,0,0,0.45)]">
+                    <div class="h-40 bg-gradient-to-br from-primary/20 via-secondary/15 to-indigo-950/30 flex items-center justify-center border-b border-white/[0.05]"><i class="fa fa-microphone text-primary/70 text-5xl"></i></div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-center mb-3 text-sm uppercase tracking-wider text-white/35">
+                            <span class="text-primary/90">AI Radio · Full-stack</span><span>2025.03 – 2026.05</span>
+                        </div>
+                        <h3 class="font-poppins text-lg font-medium text-white mb-3"><span class="i18n-zh">Rina FM · AI 虚拟电台</span><span class="i18n-en">Rina FM · AI Virtual Radio</span></h3>
+                        <p class="text-white/50 text-sm md:text-base leading-relaxed mb-6 flex-grow i18n-zh">24 小时 AI 虚拟电台 Web 应用：DeepSeek 编导 + MiniMax TTS + 网易云曲库，8 时段自动切换氛围；Radio Scheduler 预加载串词与音频，Web Audio API 混音实现秒级无缝衔接；Claudio FM 式 tech-noir 广播 UI。</p>
+                        <p class="text-white/50 text-sm md:text-base leading-relaxed mb-6 flex-grow i18n-en">24/7 AI radio web app: DeepSeek scripts + MiniMax TTS + NetEase music, 8 time slots; prefetch scheduler + Web Audio API mixing for seamless playback; Claudio FM–inspired broadcast UI.</p>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm border-t border-white/[0.06] pt-4">
+                            <span class="text-primary/80"><span class="i18n-zh">预加载 · 8 时段 · Vibe Coding</span><span class="i18n-en">Prefetch · 8 slots · Vibe coding</span></span>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 justify-end">
+                                <a href="showcases/rina-fm.html" target="_blank" rel="noopener noreferrer" class="text-primary/90 hover:text-primary tracking-wide project-link"><span class="i18n-zh">项目说明</span><span class="i18n-en">Overview</span> →</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="rounded-2xl overflow-hidden border-refined bg-darkGray/30 flex flex-col hover:border-secondary/25 transition-colors duration-300 transition-transform hover:-translate-y-0.5 hover:shadow-[0_22px_70px_rgba(0,0,0,0.45)]">
+                    <div class="h-40 bg-gradient-to-br from-secondary/25 to-primary/10 flex items-center justify-center border-b border-white/[0.05]"><i class="fa fa-line-chart text-secondary/70 text-5xl"></i></div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-center mb-3 text-sm uppercase tracking-wider text-white/35">
+                            <span class="text-secondary/90">ToB SaaS · Copilot</span><span>2025.12 – 2026.05</span>
+                        </div>
+                        <h3 class="font-poppins text-lg font-medium text-white mb-3"><span class="i18n-zh">企业客户续费跟进助手</span><span class="i18n-en">Renewal Follow-up Assistant</span></h3>
+                        <p class="text-white/50 text-sm md:text-base leading-relaxed mb-6 flex-grow i18n-zh">面向 SaaS 销售与 CSM 的续费协同方案：基于 600+ 客户漏斗数据定位前中段失控；MVP 含续费看板、客户 360、结构化跟进 + AI Copilot；产出 PRD、流程图与三屏 HTML Demo。</p>
+                        <p class="text-white/50 text-sm md:text-base leading-relaxed mb-6 flex-grow i18n-en">ToB renewal workflow for AE & CSM: 600+ customer funnel analysis; MVP with dashboard, 360 view, structured notes + AI Copilot; PRD, flows, and 3-screen HTML demo.</p>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm border-t border-white/[0.06] pt-4">
+                            <span class="text-secondary/85"><span class="i18n-zh">漏斗分析 · PRD · Demo</span><span class="i18n-en">Funnel · PRD · Demo</span></span>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 justify-end">
+                                <a href="showcases/renewal-assistant.html" target="_blank" rel="noopener noreferrer" class="text-primary/90 hover:text-primary tracking-wide project-link"><span class="i18n-zh">项目说明</span><span class="i18n-en">Overview</span> →</a>
+                                <a href="showcases/renewal-assistant-demo.html" target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-primary tracking-wide project-link"><span class="i18n-zh">在线 Demo</span><span class="i18n-en">Live demo</span> →</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>            </div>
+        </div>
+    </section>
+
+    <section id="education" class="py-20 md:py-28 relative border-t border-white/[0.04]">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none opacity-[0.32]"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="max-w-3xl mx-auto text-center mb-10 md:mb-12">
+                <h2 class="font-poppins text-3xl md:text-4xl font-semibold text-white mb-2">
+                    <span class="i18n-zh">教育与聚焦</span>
+                    <span class="i18n-en">Education & Focus</span>
+                </h2>
+                <p class="text-xs md:text-sm uppercase tracking-[0.28em] text-secondary/85 mb-4">SCAU · English · 2021 – 2025</p>
+                <p class="text-white/50 text-base md:text-lg font-light leading-relaxed">
+                    <span class="i18n-zh">英语专业背景 + AI 产品实践，<strong class="text-white/85">一端是可运行的 AI 电台</strong>，<strong class="text-white/85">一端是数据驱动的 ToB 方案</strong>，用 Demo 与指标说话。</span>
+                    <span class="i18n-en">English major plus hands-on AI work—<strong class="text-white/85">a live AI radio</strong> on one side, <strong class="text-white/85">a data-driven ToB renewal design</strong> on the other, proven with demos and metrics.</span>
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 md:gap-6 max-w-4xl mx-auto">
+                <article class="border-refined rounded-2xl p-6 md:p-8 bg-darkGray/30 text-center hover:border-primary/25 transition-colors">
+                    <p class="font-poppins text-3xl md:text-4xl font-semibold text-primary mb-2">8</p>
+                    <p class="text-white/45 text-sm mb-1"><span class="i18n-zh">电台时段编排</span><span class="i18n-en">Radio time slots</span></p>
+                    <p class="text-white/30 text-xs"><span class="i18n-zh">自动氛围与语气切换</span><span class="i18n-en">Auto mood & tone</span></p>
+                </article>
+                <article class="border-refined rounded-2xl p-6 md:p-8 bg-darkGray/30 text-center hover:border-secondary/30 transition-colors">
+                    <p class="font-poppins text-3xl md:text-4xl font-semibold text-secondary mb-2">600+</p>
+                    <p class="text-white/45 text-sm mb-1"><span class="i18n-zh">续费窗口客户分析</span><span class="i18n-en">Renewal cohort analyzed</span></p>
+                    <p class="text-white/30 text-xs"><span class="i18n-zh">漏斗异常定位</span><span class="i18n-en">Funnel anomaly ID</span></p>
+                </article>
+                <article class="border-refined rounded-2xl p-6 md:p-8 bg-darkGray/30 text-center hover:border-primary/25 transition-colors">
+                    <p class="font-poppins text-2xl md:text-3xl font-semibold text-white mb-2 tracking-wide">Demo</p>
+                    <p class="text-white/45 text-sm mb-1"><span class="i18n-zh">可交互交付物</span><span class="i18n-en">Interactive deliverables</span></p>
+                    <p class="text-white/30 text-xs"><span class="i18n-zh">HTML 原型 + 全栈应用</span><span class="i18n-en">HTML prototype + full stack</span></p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    </section>
+
+    <section id="skills" class="py-20 md:py-28 relative border-t border-white/[0.04]">
+        <div class="absolute inset-0 bg-grid-soft z-0 pointer-events-none opacity-[0.22]"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="mb-10 md:mb-12 text-center max-w-2xl mx-auto">
+                <h2 class="font-poppins text-3xl md:text-4xl font-semibold text-white mb-2">
+                    <span class="i18n-zh">技能图谱</span>
+                    <span class="i18n-en">Skill constellation</span>
+                </h2>
+                <p class="text-white/45 text-sm md:text-base font-light">
+                    <span class="i18n-zh">每个节点带技能名称（中英）；拖拽旋转视角，悬停或点击高亮连线。</span>
+                    <span class="i18n-en">Each node shows a skill (ZH + EN); drag to orbit, hover or click to highlight edges.</span>
+                </p>
+            </div>
+            <div class="rounded-2xl border-refined overflow-hidden mb-12 bg-gradient-to-b from-slate-900/50 via-[#0a1628]/90 to-slate-950/95 ring-1 ring-white/[0.06]">
+                <div id="skill-graph" class="relative w-full h-[min(420px,55vh)] md:h-[min(480px,50vh)] touch-none min-h-[320px]"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 text-xs md:text-sm text-white/55">
+                <div class="border-refined rounded-xl p-4 bg-darkGray/20"><span class="text-primary/90 block mb-2 font-medium tracking-wide">AI</span>DeepSeek · MiniMax · Agent · RAG</div>
+                <div class="border-refined rounded-xl p-4 bg-darkGray/20"><span class="text-accent/90 block mb-2 font-medium tracking-wide">Stack</span>FastAPI · Python · JavaScript</div>
+                <div class="border-refined rounded-xl p-4 bg-darkGray/20"><span class="text-white/55 block mb-2 font-medium tracking-wide">PM</span>PRD · 指标 · 流程 · Demo</div>
+                <div class="border-refined rounded-xl p-4 bg-darkGray/20"><span class="text-primary/80 block mb-2 font-medium tracking-wide">Tools</span>Cursor · Claude Code · Vibe Coding</div>
+                <div class="border-refined rounded-xl p-4 bg-darkGray/20"><span class="text-white/50 block mb-2 font-medium tracking-wide">Data</span>SQL · Excel · BI · 漏斗分析</div>
+            </div>
+        </div>
+    </section>
+
+    <!--
+      文档呈现建议：正式交付与打印用 PDF（放 docs/）；需要内嵌动效或长文可读性时用 HTML（放 previews/）。
+      下方链接示例：将文件放入仓库后改为真实路径，例如 docs/ai-support-competitive.pdf 与 previews/ai-support.html
+    -->
+    <section id="docs" class="hidden py-20 md:py-28 relative">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none opacity-30"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="mb-12 md:mb-14">
+                <h2 class="font-poppins text-3xl md:text-4xl font-semibold text-white mb-2">
+                    <span class="i18n-zh">专业文档</span>
+                    <span class="i18n-en">Documents</span>
+                </h2>
+                <p class="text-white/40 text-sm md:text-base font-light max-w-2xl">
+                    <span class="i18n-zh">竞品分析、PRD 与规格说明：PDF 便于下载与归档；HTML 适合浏览器内完整排版预览。</span>
+                    <span class="i18n-en">Competitive analysis & PRDs: PDF for download; HTML for rich in-browser reading.</span>
+                </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-accent/90 text-xs uppercase tracking-[0.2em] mb-4"><span class="i18n-zh">竞品分析</span><span class="i18n-en">Competitive analysis</span></h3>
+                    <div class="space-y-4">
+                        <div class="rounded-xl border-refined p-5 md:p-6 bg-darkGray/25">
+                            <div class="flex flex-wrap gap-2 justify-between items-start mb-3">
+                                <span class="text-xs text-primary/80">AI</span><span class="text-white/30 text-xs">2025-12</span>
+                            </div>
+                            <h4 class="font-medium text-white mb-2"><span class="i18n-zh">AI 售后服务系统竞品分析</span><span class="i18n-en">AI After-sales — Competitive Analysis</span></h4>
+                            <p class="text-white/45 text-sm mb-4 i18n-zh">功能对比、优劣势与定位建议。</p>
+                            <p class="text-white/45 text-sm mb-4 i18n-en">Feature matrix, positioning, and gaps.</p>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                                <a href="docs/ai-aftersales-competitive.pdf" class="inline-flex justify-center items-center btn-primary text-white text-sm px-4 py-2.5 rounded-lg"><i class="fa fa-download mr-2 opacity-70"></i><span class="i18n-zh">PDF</span><span class="i18n-en">PDF</span></a>
+                                <a href="previews/ai-aftersales-competitive.html" class="inline-flex justify-center items-center border border-white/15 text-white/80 text-sm px-4 py-2.5 rounded-lg hover:bg-white/5"><span class="i18n-zh">HTML 预览</span><span class="i18n-en">HTML preview</span></a>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border-refined p-5 md:p-6 bg-darkGray/25">
+                            <div class="flex flex-wrap gap-2 justify-between items-start mb-3">
+                                <span class="text-xs text-accent/80">AIGC</span><span class="text-white/30 text-xs">2026-01</span>
+                            </div>
+                            <h4 class="font-medium text-white mb-2"><span class="i18n-zh">自媒体 AIGC 工具竞品分析</span><span class="i18n-en">AIGC Tools — Competitive Analysis</span></h4>
+                            <p class="text-white/45 text-sm mb-4 i18n-zh">功能、价格与适用场景对比。</p>
+                            <p class="text-white/45 text-sm mb-4 i18n-en">Features, pricing, and fit.</p>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                                <a href="docs/aigc-media-competitive.pdf" class="inline-flex justify-center items-center btn-primary text-white text-sm px-4 py-2.5 rounded-lg"><i class="fa fa-download mr-2 opacity-70"></i>PDF</a>
+                                <a href="previews/aigc-media-competitive.html" class="inline-flex justify-center items-center border border-white/15 text-white/80 text-sm px-4 py-2.5 rounded-lg hover:bg-white/5"><span class="i18n-zh">HTML 预览</span><span class="i18n-en">HTML preview</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-primary/80 text-xs uppercase tracking-[0.2em] mb-4"><span class="i18n-zh">需求与规格</span><span class="i18n-en">Requirements & specs</span></h3>
+                    <div class="space-y-4">
+                        <div class="rounded-xl border-refined p-5 md:p-6 bg-darkGray/25">
+                            <div class="flex flex-wrap gap-2 justify-between items-start mb-3">
+                                <span class="text-xs text-white/40">System</span><span class="text-white/30 text-xs">2024-06</span>
+                            </div>
+                            <h4 class="font-medium text-white mb-2"><span class="i18n-zh">售后服务信息系统 PRD</span><span class="i18n-en">After-sales System PRD</span></h4>
+                            <p class="text-white/45 text-sm mb-4 i18n-zh">功能规格、流程与界面要点。</p>
+                            <p class="text-white/45 text-sm mb-4 i18n-en">Scope, flows, and UI notes.</p>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                                <a href="docs/aftersales-prd.pdf" class="inline-flex justify-center items-center btn-primary text-white text-sm px-4 py-2.5 rounded-lg"><i class="fa fa-download mr-2 opacity-70"></i>PDF</a>
+                                <a href="previews/aftersales-prd.html" class="inline-flex justify-center items-center border border-white/15 text-white/80 text-sm px-4 py-2.5 rounded-lg hover:bg-white/5"><span class="i18n-zh">HTML 预览</span><span class="i18n-en">HTML preview</span></a>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border-refined p-5 md:p-6 bg-darkGray/25">
+                            <div class="flex flex-wrap gap-2 justify-between items-start mb-3">
+                                <span class="text-xs text-primary/80">AI</span><span class="text-white/30 text-xs">2025-09</span>
+                            </div>
+                            <h4 class="font-medium text-white mb-2"><span class="i18n-zh">AI 售后服务系统功能规格说明书</span><span class="i18n-en">AI After-sales — Functional Spec</span></h4>
+                            <p class="text-white/45 text-sm mb-4 i18n-zh">架构、模块与接口定义。</p>
+                            <p class="text-white/45 text-sm mb-4 i18n-en">Architecture, modules, and APIs.</p>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                                <a href="docs/ai-aftersales-spec.pdf" class="inline-flex justify-center items-center btn-primary text-white text-sm px-4 py-2.5 rounded-lg"><i class="fa fa-download mr-2 opacity-70"></i>PDF</a>
+                                <a href="previews/ai-aftersales-spec.html" class="inline-flex justify-center items-center border border-white/15 text-white/80 text-sm px-4 py-2.5 rounded-lg hover:bg-white/5"><span class="i18n-zh">HTML 预览</span><span class="i18n-en">HTML preview</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-20 md:py-28 relative border-t border-white/[0.04]">
+        <div class="absolute inset-0 bg-grid z-0 pointer-events-none opacity-25"></div>
+        <div class="container mx-auto px-4 sm:px-6 z-10 relative">
+            <div class="text-center mb-12 md:mb-14">
+                <h2 class="font-poppins text-3xl md:text-4xl font-semibold text-white mb-2">
+                    <span class="i18n-zh">联系</span>
+                    <span class="i18n-en">Contact</span>
+                </h2>
+                <p class="text-white/40 text-sm font-light">
+                    <span class="i18n-zh">微信 · 电话 · 邮箱</span>
+                    <span class="i18n-en">WeChat · Phone · Email</span>
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 max-w-4xl mx-auto">
+                <div class="rounded-2xl border-refined p-6 md:p-8 bg-darkGray/25 text-center flex flex-col items-center transition-transform hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(0,0,0,0.45)]">
+                    <p class="text-xs uppercase tracking-[0.2em] text-white/35 mb-4"><span class="i18n-zh">微信</span><span class="i18n-en">WeChat</span></p>
+                    <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-xl border border-white/10 overflow-hidden bg-darkGray flex items-center justify-center mb-3">
+                        <img src="images/wechat-qr.png" alt="WeChat QR" class="max-w-full max-h-full object-contain hidden" id="wechat-qr-img">
+                        <span id="wechat-placeholder" class="text-white/30 text-xs px-4 i18n-zh">放置 images/wechat-qr.png</span>
+                        <span id="wechat-placeholder-en" class="text-white/30 text-xs px-4 i18n-en">Add images/wechat-qr.png</span>
+                    </div>
+                </div>
+                <div class="rounded-2xl border-refined p-6 md:p-8 bg-darkGray/25 flex flex-col justify-center transition-transform hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(0,0,0,0.45)]">
+                    <p class="text-xs uppercase tracking-[0.2em] text-white/35 mb-3"><span class="i18n-zh">电话</span><span class="i18n-en">Phone</span></p>
+                    <a href="tel:+8617678027831" id="phone-link" class="text-xl md:text-2xl font-poppins text-white/90 hover:text-primary transition-colors break-all">+86 17678027831</a>
+                </div>
+                <div class="rounded-2xl border-refined p-6 md:p-8 bg-darkGray/25 flex flex-col justify-center transition-transform hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(0,0,0,0.45)]">
+                    <p class="text-xs uppercase tracking-[0.2em] text-white/35 mb-3"><span class="i18n-zh">邮箱</span><span class="i18n-en">Email</span></p>
+                    <a href="mailto:17678027831@163.com" id="email-link" class="text-lg md:text-xl text-primary/90 hover:text-primary break-all">17678027831@163.com</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 relative border-t border-white/[0.06]">
+        <div class="container mx-auto px-4 sm:px-6 text-center">
+            <p class="font-poppins text-lg mb-1"><span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">王瑞</span><span class="text-white/40">个人网站</span></p>
+            <p class="text-xs text-white/30 tracking-[0.2em] uppercase mb-6">王瑞 · AI Product Manager</p>
+            <p class="text-white/25 text-sm">&copy; 2026 <span class="i18n-zh">王瑞</span><span class="i18n-en">Rui</span>. <span class="i18n-zh">保留所有权利。</span><span class="i18n-en">All rights reserved.</span></p>
+        </div>
+    </footer>
+
+    <script>
+        const CONTACT_EMAIL = '17678027831@163.com';
+        const PHONE_DISPLAY = '+86 17678027831';
+        const PHONE_TEL = '+8617678027831';
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Magnetic hover + subtle parallax (premium micro-interactions)
+        if (!prefersReducedMotion) {
+            const magneticEls = document.querySelectorAll('.magnetic');
+            magneticEls.forEach(el => {
+                let raf = 0;
+                const strength = 5;
+                const scale = 1.015;
+                const reset = () => {
+                    cancelAnimationFrame(raf);
+                    el.style.transform = 'translate3d(0,0,0) scale(1)';
+                    el.style.transition = 'transform 180ms ease';
+                };
+                el.style.transition = 'transform 180ms ease';
+                el.addEventListener('pointerenter', () => {
+                    el.style.transition = 'transform 80ms ease';
+                });
+                el.addEventListener('pointermove', (e) => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const rect = el.getBoundingClientRect();
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+                        const dx = (e.clientX - cx) / rect.width;
+                        const dy = (e.clientY - cy) / rect.height;
+                        const x = dx * strength;
+                        const y = dy * strength;
+                        el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale})`;
+                    });
+                });
+                el.addEventListener('pointerleave', reset);
+            });
+
+            const grids = document.querySelectorAll('.bg-grid');
+            let rafGrid = 0;
+            window.addEventListener('mousemove', (e) => {
+                if (rafGrid) cancelAnimationFrame(rafGrid);
+                rafGrid = requestAnimationFrame(() => {
+                    const x = (e.clientX / window.innerWidth - 0.5) * 10; // px
+                    const y = (e.clientY / window.innerHeight - 0.5) * 8;  // px
+                    grids.forEach(g => g.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`);
+                });
+            }, { passive: true });
+        }
+
+        document.getElementById('email-link').href = 'mailto:' + CONTACT_EMAIL;
+        document.getElementById('email-link').textContent = CONTACT_EMAIL;
+        const pl = document.getElementById('phone-link');
+        pl.href = 'tel:' + PHONE_TEL.replace(/\s/g, '');
+        pl.textContent = PHONE_DISPLAY;
+
+        const avatar = document.getElementById('avatar-img');
+        const avatarFb = document.getElementById('avatar-fallback');
+        avatar.addEventListener('error', function () {
+            this.classList.add('hidden');
+            avatarFb.classList.remove('hidden');
+            avatarFb.classList.add('flex');
+        });
+
+        const qr = document.getElementById('wechat-qr-img');
+        const wph = document.getElementById('wechat-placeholder');
+        const wphen = document.getElementById('wechat-placeholder-en');
+        qr.addEventListener('load', function () {
+            qr.classList.remove('hidden');
+            wph.classList.add('hidden');
+            wphen.classList.add('hidden');
+        });
+        qr.addEventListener('error', function () {
+            qr.classList.add('hidden');
+        });
+        if (qr.complete && qr.naturalHeight > 0) {
+            qr.dispatchEvent(new Event('load'));
+        }
+
+        document.getElementById('lang-toggle').addEventListener('click', function () {
+            const html = document.documentElement;
+            html.classList.toggle('lang-en');
+            html.lang = html.classList.contains('lang-en') ? 'en' : 'zh-CN';
+            if (typeof window.__updateSkillGraphLabels === 'function') window.__updateSkillGraphLabels();
+        });
+
+        const mobilePanel = document.getElementById('mobile-panel');
+        const navOpen = document.getElementById('nav-open');
+        navOpen.addEventListener('click', function () {
+            mobilePanel.classList.toggle('hidden');
+            this.setAttribute('aria-expanded', String(!mobilePanel.classList.contains('hidden')));
+        });
+        document.querySelectorAll('.mobile-link').forEach(function (a) {
+            a.addEventListener('click', function () {
+                mobilePanel.classList.add('hidden');
+                navOpen.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+            anchor.addEventListener('click', function (e) {
+                const id = this.getAttribute('href');
+                if (id.length <= 1) return;
+                const target = document.querySelector(id);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        function initParticles() {
+            var container = document.getElementById('particles-bg');
+            var scene = new THREE.Scene();
+            var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            // Two-layer particles: cyan + indigo (deep blue space)
+            function makeLayer(count, spread, color, opacity, size) {
+                var particlesGeometry = new THREE.BufferGeometry();
+                var pos = new Float32Array(count * 3);
+                for (var i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * spread;
+                particlesGeometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                var particlesMaterial = new THREE.PointsMaterial({
+                    size: size,
+                    color: color,
+                    transparent: true,
+                    opacity: opacity
+                });
+                return new THREE.Points(particlesGeometry, particlesMaterial);
+            }
+
+            var meshPrimary = makeLayer(820, 12, 0x38BDF8, 0.26, 0.0036);
+            var meshAccent = makeLayer(260, 9, 0x818CF8, 0.32, 0.0042);
+            scene.add(meshPrimary);
+            scene.add(meshAccent);
+            camera.position.z = 3;
+
+            function tick() {
+                requestAnimationFrame(tick);
+                meshPrimary.rotation.y += 0.00035;
+                meshPrimary.rotation.x += 0.00008;
+                meshAccent.rotation.y -= 0.00022;
+                meshAccent.rotation.x += 0.00005;
+                renderer.render(scene, camera);
+            }
+            tick();
+            window.addEventListener('resize', function () {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        if (!prefersReducedMotion) {
+            initParticles();
+        }
+
+        function fibSpherePoints(count, radius) {
+            var pts = [];
+            var golden = (1 + Math.sqrt(5)) / 2;
+            for (var i = 0; i < count; i++) {
+                var theta = 2 * Math.PI * i / golden;
+                var phi = Math.acos(1 - 2 * (i + 0.5) / count);
+                pts.push({
+                    x: radius * Math.sin(phi) * Math.cos(theta),
+                    y: radius * Math.sin(phi) * Math.sin(theta),
+                    z: radius * Math.cos(phi)
+                });
+            }
+            return pts;
+        }
+
+        var skillNodes = [
+            { zh: 'DeepSeek 编导', en: 'DeepSeek scripting' },
+            { zh: 'MiniMax TTS', en: 'MiniMax TTS' },
+            { zh: 'FastAPI 后端', en: 'FastAPI backend' },
+            { zh: 'Web Audio API', en: 'Web Audio API' },
+            { zh: '预加载调度', en: 'Prefetch scheduler' },
+            { zh: 'Agent / Tool Calling', en: 'Agent / tools' },
+            { zh: 'RAG / 知识检索', en: 'RAG retrieval' },
+            { zh: 'Cursor / Vibe Coding', en: 'Cursor / vibe coding' },
+            { zh: '需求挖掘分析', en: 'Needs discovery' },
+            { zh: 'PRD / 信息架构', en: 'PRD / IA' },
+            { zh: 'ToB 漏斗指标', en: 'ToB funnel metrics' },
+            { zh: 'AI Copilot 设计', en: 'AI Copilot design' },
+            { zh: 'HTML 交互 Demo', en: 'Interactive HTML demo' },
+            { zh: 'SQL / BI 分析', en: 'SQL / BI analysis' },
+            { zh: '8 时段编排', en: '8-slot scheduling' },
+            { zh: '网易云 API', en: 'NetEase API' },
+            { zh: '产品方案叙事', en: 'Product storytelling' },
+            { zh: '跨角色协同', en: 'Cross-role sync' },
+            { zh: '可运行 MVP', en: 'Runnable MVP' }
+        ];
+
+        function buildSkillLabelTexture(sn) {
+            var langEn = document.documentElement.classList.contains('lang-en');
+            var main = langEn ? sn.en : sn.zh;
+            var sub = langEn ? sn.zh : sn.en;
+            if (main.length > 26) main = main.slice(0, 25) + '…';
+            if (sub.length > 34) sub = sub.slice(0, 33) + '…';
+            var canvas = document.createElement('canvas');
+            var w = 896;
+            var h = 176;
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+            var pad = 12;
+            var rw = w - pad * 2;
+            var rh = h - pad * 2;
+            /* 2D 画布使用足够亮的实色底，避免在页面上像「黑块」 */
+            var g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#64748b');
+            g.addColorStop(0.5, '#475569');
+            g.addColorStop(1, '#334155');
+            ctx.fillStyle = g;
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect(pad, pad, rw, rh, 16);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.95)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else {
+                ctx.fillRect(pad, pad, rw, rh);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.95)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(pad + 0.5, pad + 0.5, rw - 1, rh - 1);
+            }
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 38px Inter, system-ui, sans-serif';
+            ctx.fillText(main, w / 2, 62);
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '600 23px Inter, system-ui, sans-serif';
+            ctx.fillText(sub, w / 2, 124);
+            var tex = new THREE.CanvasTexture(canvas);
+            if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.flipY = true;
+            return tex;
+        }
+
+        function initSkillGraph() {
+            var holder = document.getElementById('skill-graph');
+            if (!holder || typeof THREE === 'undefined') return;
+
+            var scene = new THREE.Scene();
+            /* 雾只烘托远景；节点/标签/连线关闭 fog，避免被雾压成「黑块」 */
+            scene.fog = new THREE.FogExp2(0x0b1327, 0.16);
+            var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+            camera.position.z = 7.2;
+
+            var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+            /* 默认 ACESFilmic 会把 Canvas 标签纹理整体压暗，看起来像黑底灰字 */
+            renderer.toneMapping = THREE.NoToneMapping;
+            renderer.toneMappingExposure = 1;
+            holder.appendChild(renderer.domElement);
+
+            var group = new THREE.Group();
+            scene.add(group);
+
+            var graphRadius = 2.18;
+            var sphereGeo = new THREE.SphereGeometry(0.13, 20, 20);
+            var sphereMatHi = new THREE.MeshBasicMaterial({
+                color: 0x38BDF8,
+                transparent: true,
+                opacity: 1,
+                fog: false
+            });
+            var meshes = [];
+            var labelSprites = [];
+            var positions = fibSpherePoints(skillNodes.length, graphRadius);
+            var tmpPos = new THREE.Vector3();
+            var tmpOut = new THREE.Vector3();
+            var tmpToCam = new THREE.Vector3();
+
+            for (var i = 0; i < positions.length; i++) {
+                var idleMat = new THREE.MeshBasicMaterial({
+                    color: 0xA5B4FC,
+                    transparent: true,
+                    opacity: 0.82,
+                    fog: false
+                });
+                var m = new THREE.Mesh(sphereGeo, idleMat);
+                m.position.set(positions[i].x, positions[i].y, positions[i].z);
+                m.userData.index = i;
+                m.userData.idleMat = idleMat;
+                m.userData.baseScale = 1;
+                group.add(m);
+                meshes.push(m);
+
+                var tex = buildSkillLabelTexture(skillNodes[i]);
+                var smat = new THREE.SpriteMaterial({
+                    map: tex,
+                    transparent: true,
+                    opacity: 1,
+                    depthWrite: false,
+                    depthTest: false,
+                    fog: false,
+                    sizeAttenuation: true,
+                    premultipliedAlpha: false
+                });
+                var sp = new THREE.Sprite(smat);
+                sp.position.set(positions[i].x, positions[i].y + 0.44, positions[i].z);
+                sp.userData.index = i;
+                sp.scale.set(2.05, 0.52, 1);
+                group.add(sp);
+                labelSprites.push(sp);
+            }
+
+            window.__updateSkillGraphLabels = function () {
+                for (var j = 0; j < labelSprites.length; j++) {
+                    var mat = labelSprites[j].material;
+                    if (mat.map) mat.map.dispose();
+                    mat.map = buildSkillLabelTexture(skillNodes[j]);
+                    mat.needsUpdate = true;
+                }
+            };
+
+            var lineMatDim = new THREE.LineBasicMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.32,
+                fog: false
+            });
+            var lineMatHi = new THREE.LineBasicMaterial({
+                color: 0x38BDF8,
+                transparent: true,
+                opacity: 0.92,
+                fog: false
+            });
+            var lines = [];
+            for (var a = 0; a < meshes.length; a++) {
+                for (var b = a + 1; b < meshes.length; b++) {
+                    var da = meshes[a].position;
+                    var db = meshes[b].position;
+                    var dist = da.distanceTo(db);
+                    if (dist < 2.68) {
+                        var geo = new THREE.BufferGeometry().setFromPoints([da.clone(), db.clone()]);
+                        var line = new THREE.Line(geo, lineMatDim);
+                        line.userData.a = a;
+                        line.userData.b = b;
+                        group.add(line);
+                        lines.push(line);
+                    }
+                }
+            }
+
+            var raycaster = new THREE.Raycaster();
+            var pointer = new THREE.Vector2();
+            var hovered = null;
+            var selected = null;
+            var activeLinesIdx = null;
+            var dragging = false;
+            var prevX = 0, prevY = 0;
+
+            function setLinesActive() {
+                var idx = selected !== null ? selected : hovered;
+                if (idx === activeLinesIdx) return;
+                activeLinesIdx = idx;
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i];
+                    if (idx !== null && (line.userData.a === idx || line.userData.b === idx)) {
+                        line.material = lineMatHi;
+                    } else {
+                        line.material = lineMatDim;
+                    }
+                }
+            }
+
+            function resize() {
+                var w = holder.clientWidth;
+                var h = holder.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            holder.addEventListener('pointermove', function (e) {
+                var rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                if (dragging) {
+                    var dx = e.clientX - prevX;
+                    var dy = e.clientY - prevY;
+                    group.rotation.y += dx * 0.005;
+                    group.rotation.x += dy * 0.003;
+                    group.rotation.x = Math.max(-0.65, Math.min(0.65, group.rotation.x));
+                    prevX = e.clientX;
+                    prevY = e.clientY;
+                    return;
+                }
+                raycaster.setFromCamera(pointer, camera);
+                var hits = raycaster.intersectObjects(meshes);
+                if (hits.length > 0) {
+                    var idx = hits[0].object.userData.index;
+                    if (hovered !== idx) {
+                        hovered = idx;
+                        setLinesActive();
+                    }
+                } else {
+                    if (hovered !== null) {
+                        hovered = null;
+                        setLinesActive();
+                    }
+                }
+            });
+
+            holder.addEventListener('pointerdown', function (e) {
+                dragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                var rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                var hits = raycaster.intersectObjects(meshes);
+                if (hits.length > 0) {
+                    var idx = hits[0].object.userData.index;
+                    selected = selected === idx ? null : idx;
+                    hovered = selected;
+                } else {
+                    selected = null;
+                    hovered = null;
+                }
+                setLinesActive();
+            });
+            holder.addEventListener('pointerup', function () { dragging = false; });
+            holder.addEventListener('pointerleave', function () {
+                dragging = false;
+                hovered = null;
+                setLinesActive();
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                if (!dragging) group.rotation.y += 0.0012;
+                var activeIdx = selected !== null ? selected : hovered;
+                var now = Date.now();
+                var pulse = selected !== null ? (1 + 0.06 * Math.sin(now / 180)) : 1;
+
+                for (var i = 0; i < meshes.length; i++) {
+                    var depth = (meshes[i].position.z / graphRadius + 1) / 2;
+                    depth = Math.max(0, Math.min(1, depth));
+                    var s = meshes[i].userData.baseScale * (0.85 + depth * 0.35);
+
+                    if (activeIdx !== null && i === activeIdx) {
+                        meshes[i].material = sphereMatHi;
+                        meshes[i].scale.setScalar(1.18 * s * pulse);
+                        meshes[i].material.opacity = 0.88 + 0.12 * depth;
+                    } else {
+                        meshes[i].material = meshes[i].userData.idleMat;
+                        meshes[i].scale.setScalar(s);
+                        meshes[i].material.opacity = 0.42 + 0.48 * depth;
+                    }
+
+                    meshes[i].getWorldPosition(tmpPos);
+                    tmpOut.copy(tmpPos).normalize();
+                    tmpToCam.copy(camera.position).sub(tmpPos).normalize();
+                    var facing = tmpOut.dot(tmpToCam) > 0.06;
+                    var lo = 0.52 + 0.48 * depth;
+                    if (!facing) lo *= 0.45;
+                    if (activeIdx !== null && i === activeIdx) lo = Math.min(1, lo + 0.12);
+                    labelSprites[i].material.opacity = lo;
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+        initSkillGraph();
+
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.set('.hero-reveal', { opacity: 0, y: 20 });
+        gsap.set('.hero-line', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('.hero-photo', { opacity: 0, scale: 0.96 });
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+            .to('.hero-line', { scaleX: 1, duration: 1.05, ease: 'power2.inOut' })
+            .to('.hero-reveal', { opacity: 1, y: 0, duration: 0.72, stagger: 0.09 }, '-=0.8');
+        gsap.to('.hero-photo', { opacity: 1, scale: 1, duration: 0.95, ease: 'power3.out', delay: 0.12 });
+
+        ['#about', '#projects', '#education', '#skills', '#docs', '#contact'].forEach(function (sel) {
+            gsap.from(sel + ' .border-refined, ' + sel + ' article', {
+                scrollTrigger: { trigger: sel, start: 'top 88%', toggleActions: 'play none none none' },
+                opacity: 0,
+                y: 18,
+                scale: 0.99,
+                duration: 0.55,
+                stagger: 0.05,
+                ease: 'power2.out'
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rina FM — 项目展示</title>
+<style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.6; color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; }
+        .cover { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 70px 40px; text-align: center; }
+        .cover h1 { font-size: 2.6em; margin-bottom: 16px; }
+        .cover .subtitle { font-size: 1.25em; opacity: .92; }
+        .cover .meta { margin-top: 28px; font-size: 1em; opacity: .85; }
+        .content { padding: 50px 40px; }
+        .overview { background: #f8f9fa; padding: 36px; border-radius: 15px; margin-bottom: 48px; }
+        .overview h2 { color: #667eea; font-size: 1.8em; margin-bottom: 16px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-top: 24px; }
+        .stat-card { background: white; padding: 24px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,.08); }
+        .stat-number { font-size: 2.2em; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; margin-top: 8px; font-size: .95em; }
+        .section-title { color: #333; font-size: 1.7em; margin: 36px 0 24px; padding-bottom: 12px; border-bottom: 3px solid #667eea; }
+        .project-card { border: 2px solid #e9ecef; border-radius: 15px; padding: 32px; margin-bottom: 28px; }
+        .project-highlights { background: #f8f9fa; padding: 22px; border-radius: 10px; margin: 20px 0; }
+        .project-highlights h3 { color: #667eea; margin-bottom: 12px; }
+        .project-highlights ul { list-style: none; padding: 0; }
+        .project-highlights li { padding: 8px 0 8px 28px; position: relative; color: #555; }
+        .project-highlights li::before { content: '✓'; position: absolute; left: 0; color: #667eea; font-weight: bold; }
+        .tech-tag { display: inline-block; background: #e9ecef; color: #495057; padding: 6px 14px; border-radius: 15px; font-size: .88em; margin: 4px 6px 4px 0; }
+        .architecture { background: #f8f9fa; padding: 24px; border-radius: 10px; margin: 20px 0; }
+        .workflow-node { background: white; padding: 16px 18px; border-radius: 10px; border-left: 4px solid #667eea; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+        .footer { text-align: center; padding: 28px; background: #f8f9fa; color: #666; font-size: .9em; }
+        .footer a { color: #667eea; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        @media (max-width: 640px) { .cover { padding: 48px 20px; } .content { padding: 32px 20px; } .cover h1 { font-size: 2em; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="cover">
+    <h1>Rina FM</h1>
+    <p class="subtitle">24 小时 AI 虚拟电台 · 全栈 Web 应用</p>
+    <p class="meta">2025.03 – 2026.05 · AI 应用开发</p>
+  </div>
+  <div class="content">
+    <div class="overview">
+      <h2>📊 项目概览</h2>
+      <p>面向中文用户的 AI 虚拟电台：DeepSeek 担任编导生成串词，MiniMax 负责 TTS 播音，网易云 API 提供曲库。系统按 8 个时段自动切换节目氛围，Radio Scheduler 预加载下一首串词与音频，Web Audio API 混音实现无缝衔接。</p>
+      <div class="stats"><div class="stat-card"><span class="stat-number">8</span><div class="stat-label">时段编排</div></div><div class="stat-card"><span class="stat-number">4</span><div class="stat-label">层 AI 链路</div></div><div class="stat-card"><span class="stat-number">24h</span><div class="stat-label">不间断播出</div></div><div class="stat-card"><span class="stat-number">1</span><div class="stat-label">键即播</div></div></div>
+    </div>
+    <h2 class="section-title">系统架构</h2>
+        <div class="architecture">
+          <div class="workflow-node"><strong>编导层</strong> — DeepSeek 根据时段、天气、用户 vibe 生成主播串词</div>
+          <div class="workflow-node"><strong>播音层</strong> — MiniMax TTS 将文本转为带呼吸感的语音</div>
+          <div class="workflow-node"><strong>曲库层</strong> — 网易云 API 代理，扫码登录 + 个性化歌单</div>
+          <div class="workflow-node"><strong>混音层</strong> — Web Audio API 在前端混合音乐与串词，避免切换卡顿</div>
+        </div><h2 class="section-title">技术亮点</h2>
+        <div class="project-card">
+          <div class="project-highlights"><h3>核心能力</h3><ul>
+            <li><strong>预生成调度</strong>：当前歌曲播放时并行生成并缓存下一首串词 + TTS 音频</li>
+            <li><strong>时段感知</strong>：8 时段检测 + guardrails 过滤，串词贴合氛围且安全</li>
+            <li><strong>广播 UI</strong>：Claudio FM 式 tech-noir 控制台，点阵时钟 + LIVE 状态</li>
+            <li><strong>互动输入</strong>：「对 DJ 说话」vibe input，影响后续串词生成</li>
+          </ul></div>
+          <p><strong>技术栈：</strong></p>
+          <p><span class="tech-tag">Vibe Coding</span><span class="tech-tag">FastAPI</span><span class="tech-tag">DeepSeek</span><span class="tech-tag">MiniMax TTS</span><span class="tech-tag">网易云 API</span><span class="tech-tag">Web Audio API</span><span class="tech-tag">JavaScript</span></p>
+        </div>
+  </div>
+  <div class="footer">
+    <p>王瑞 · AI 产品经理</p>
+    <p style="margin-top:10px"><a href="../index.html#projects">← 返回主页</a></p>
+  </div>
+</div>
+</body>
+</html>
