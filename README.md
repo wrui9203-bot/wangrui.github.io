@@ -2,24 +2,22 @@
 
 王瑞的个人电子简历 / 作品集站点，面向 AI 产品经理岗位。
 
-## 结构
+**在线访问：** https://wrui9203-bot.github.io/wangrui.github.io/
+
+## 目录结构
 
 ```
 wangrui.github.io/
-├── index.html              # 主页（Tailwind + Three.js + GSAP）
-├── README.md
-├── images/
-│   ├── avatar.jpg          # 个人头像（需自行添加）
-│   └── wechat-qr.png       # 微信二维码（需自行添加）
-└── showcases/
-    ├── rina-fm.html                    # Rina FM 项目说明
-    ├── renewal-assistant.html          # 续费助手项目说明
-    └── renewal-assistant-demo.html     # 续费助手可交互 Demo
+├── index.html          # 站点入口
+├── assets/             # 构建后的 JS / CSS
+├── images/             # 图片资源
+├── showcases/          # 项目介绍页与可交互 Demo
+└── README.md
 ```
 
-## 本地预览
+> 当前仓库保存的是**构建后的静态站点**。如需修改页面内容，请在源码工程中修改并重新构建，再将产物同步到本目录。
 
-直接用浏览器打开 `index.html`，或：
+## 本地预览
 
 ```bash
 cd wangrui.github.io
@@ -30,12 +28,16 @@ python -m http.server 8080
 
 ## 部署到 GitHub Pages
 
-1. 在 GitHub 创建仓库 `wangrui.github.io`（用户名需与仓库名一致）
-2. 将本文件夹内容 push 到 `main` 分支
-3. Settings → Pages → Deploy from branch → `main` / root
-4. 访问 https://wangrui.github.io
+1. 将改动提交（Commit）并推送到 `main` 分支
+2. GitHub 仓库的 **Settings → Pages**：Source 选择 **Deploy from a branch**，Branch 选择 `main`，目录选择 `/(root)`
+3. 等待 1～2 分钟，访问 https://wrui9203-bot.github.io/wangrui.github.io/
 
-## 待补充
+## 日常更新
 
-- `index.html` 底部脚本中的 `CONTACT_EMAIL`（邮箱）
-- `images/avatar.jpg` 和 `images/wechat-qr.png`
+```bash
+git pull
+# 修改文件...
+git add .
+git commit -m "Update portfolio content"
+git push
+```
