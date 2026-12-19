@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文章阅读 · 王瑞 | AI 产品经理</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html">工作</a>
+        <a href="./projects.html">项目</a>
+        <a href="./notes.html" data-nav-type="notes">研究</a>
+        <a href="./essays.html" data-nav-type="essays">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumbs" aria-label="面包屑导航">
+        <a href="./index.html">首页</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <a href="./notes.html" id="crumb-section">研究</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span id="crumb-title">加载中…</span>
+      </nav>
+
+      <header class="page-head article-head reveal is-in">
+        <div class="tags" id="article-tags"></div>
+        <h1 class="page-title" id="article-title">正在加载文章…</h1>
+        <div class="page-meta" id="article-meta"></div>
+      </header>
+
+      <div class="split">
+        <aside class="toc" aria-label="文章目录">
+          <p class="toc-label">文章目录</p>
+          <ol id="article-toc"></ol>
+        </aside>
+
+        <div>
+          <article class="prose" id="article-body">
+            <p style="color:var(--muted);">正在从 Markdown 读取正文…</p>
+          </article>
+
+          <div class="author-card reveal is-in">
+            <div class="avatar">
+              <img src="./sunflower-light-study.png" alt="王瑞头像" />
+            </div>
+            <div>
+              <strong>王瑞 · Wang Rui</strong>
+              <p>AI 产品经理。关注大模型落地、评测集、数据飞轮与 AI 原生体验设计。</p>
+            </div>
+            <a class="btn btn-line btn-sm" id="back-list-btn" href="./notes.html">返回研究列表</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span id="foot-label">产品研究</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+  <script type="module">
+    import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/lib/marked.esm.js';
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') === 'essays' ? 'essays' : 'notes';
+    const id = params.get('id');
+
+    const sectionLabel = type === 'essays' ? '随笔' : '研究';
+    const sectionHref = type === 'essays' ? './essays.html' : './notes.html';
+
+    document.querySelectorAll('[data-nav-type]').forEach((a) => {
+      a.classList.toggle('is-active', a.getAttribute('data-nav-type') === type);
+    });
+    const crumbSec = document.getElementById('crumb-section');
+    crumbSec.textContent = sectionLabel;
+    crumbSec.setAttribute('href', sectionHref);
+    const backBtn = document.getElementById('back-list-btn');
+    backBtn.textContent = `返回${sectionLabel}列表`;
+    backBtn.setAttribute('href', sectionHref);
+
+    const bodyEl = document.getElementById('article-body');
+    const titleEl = document.getElementById('article-title');
+    const crumbTitleEl = document.getElementById('crumb-title');
+    const tagsEl = document.getElementById('article-tags');
+    const metaEl = document.getElementById('article-meta');
+    const tocEl = document.getElementById('article-toc');
+    const footLabel = document.getElementById('foot-label');
+
+    function isRelativeUrl(u) {
+      return u && !/^(https?:|mailto:|#|\/|data:)/i.test(u);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function loadArticle() {
+      try {
+        const res = await fetch('./content/index.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`manifest HTTP ${res.status}`);
+        const manifest = await res.json();
+        const list = manifest[type] || [];
+        const meta = id ? list.find((item) => item.id === id) : list[0];
+
+        if (!meta) {
+          titleEl.textContent = '未找到这篇文章';
+          crumbTitleEl.textContent = '未找到';
+          bodyEl.innerHTML = `<p>该内容可能已撤下或路径有误，请返回 <a href="${sectionHref}">${sectionLabel}列表</a>。</p>`;
+          return;
+        }
+
+        document.title = `${meta.title} | 王瑞`;
+        titleEl.textContent = meta.title;
+        crumbTitleEl.textContent = meta.title.length > 20 ? meta.title.slice(0, 20) + '…' : meta.title;
+        footLabel.textContent = `${sectionLabel} · ${meta.title}`;
+
+        const pinBadge = meta.pinned ? '<span class="pin-badge">置顶</span>' : '';
+        const tagsHtml = (meta.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+        tagsEl.innerHTML = pinBadge + tagsHtml;
+
+        const parts = ['<span>王瑞</span>'];
+        if (meta.date) parts.push(`<span class="sep" aria-hidden="true"></span><span class="mono">${escapeHtml(meta.date.replace(/-/g, '.'))}</span>`);
+        if (meta.readTime) parts.push(`<span class="sep" aria-hidden="true"></span><span>${escapeHtml(meta.readTime)}</span>`);
+        metaEl.innerHTML = parts.join('');
+
+        const mdRes = await fetch(`./${meta.path}`, { cache: 'no-store' });
+        if (!mdRes.ok) throw new Error(`markdown HTTP ${mdRes.status}`);
+        const mdText = await mdRes.text();
+
+        const baseDir = './' + meta.path.replace(/[^/]+$/, '');
+
+        marked.setOptions({ gfm: true, breaks: false });
+        bodyEl.innerHTML = marked.parse(mdText);
+
+        // 移除正文中与页头重复的第一个 H1
+        const firstH1 = bodyEl.querySelector('h1');
+        if (firstH1) firstH1.remove();
+
+        // 修正相对图片路径并包装为 figure + figcaption
+        bodyEl.querySelectorAll('img').forEach((img) => {
+          const rawSrc = img.getAttribute('src');
+          if (isRelativeUrl(rawSrc)) {
+            img.setAttribute('src', baseDir + rawSrc);
+          }
+          const parent = img.parentElement;
+          if (parent && parent.tagName === 'P' && parent.childNodes.length === 1) {
+            const fig = document.createElement('figure');
+            const clone = img.cloneNode(true);
+            fig.appendChild(clone);
+            if (img.alt) {
+              const cap = document.createElement('figcaption');
+              cap.textContent = img.alt;
+              fig.appendChild(cap);
+            }
+            parent.replaceWith(fig);
+          }
+        });
+
+        // 修正相对链接路径，外部链接新标签打开
+        bodyEl.querySelectorAll('a').forEach((a) => {
+          const rawHref = a.getAttribute('href');
+          if (isRelativeUrl(rawHref)) {
+            a.setAttribute('href', baseDir + rawHref);
+          } else if (rawHref && /^https?:/i.test(rawHref)) {
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener');
+          }
+        });
+
+        // 生成左侧吸顶目录 (h2 / h3)
+        const headings = Array.from(bodyEl.querySelectorAll('h2, h3'));
+        tocEl.innerHTML = headings.map((h, i) => {
+          if (!h.id) h.id = `sec-${i + 1}`;
+          const cls = h.tagName === 'H3' ? ' class="lv3"' : '';
+          return `<li${cls}><a href="#${h.id}"${i === 0 ? ' class="is-active"' : ''}>${escapeHtml(h.textContent)}</a></li>`;
+        }).join('');
+        if (typeof window.initTocSpy === 'function') window.initTocSpy();
+
+        // 渲染 Mermaid 代码块（剥离 YAML frontmatter 以统一使用画廊主题配色）
+        const mermaidBlocks = Array.from(bodyEl.querySelectorAll('pre > code.language-mermaid'));
+        if (mermaidBlocks.length > 0) {
+          mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: {
+              background: '#FCFBF8',
+              actorBkg: '#F4F1EA',
+              actorBorder: '#D99B16',
+              actorTextColor: '#181612',
+              actorLineColor: '#8C8479',
+              signalColor: '#585249',
+              signalTextColor: '#181612',
+              labelBoxBkgColor: '#FBF6E8',
+              labelBoxBorderColor: '#D99B16',
+              labelTextColor: '#181612',
+              noteBkgColor: '#F7F4EC',
+              noteBorderColor: '#D99B16',
+              noteTextColor: '#585249',
+              loopTextColor: '#585249',
+              activationBorderColor: '#D99B16',
+              activationBkgColor: '#FBF6E8'
+            }
+          });
+
+          const nodes = [];
+          mermaidBlocks.forEach((code) => {
+            const raw = code.textContent.replace(/^\s*---[\s\S]*?---\s*/, '').trim();
+            const wrap = document.createElement('div');
+            wrap.className = 'mermaid-wrap';
+            const pre = document.createElement('pre');
+            pre.className = 'mermaid';
+            pre.textContent = raw;
+            wrap.appendChild(pre);
+            code.parentElement.replaceWith(wrap);
+            nodes.push(pre);
+          });
+          await mermaid.run({ nodes });
+        }
+
+        if (typeof window.initReveals === 'function') window.initReveals();
+      } catch (err) {
+        console.error(err);
+        titleEl.textContent = '文章加载失败';
+        bodyEl.innerHTML = `<p>读取 Markdown 时出现错误，请确认通过 HTTP 服务访问本页（而非直接双击本地 HTML 文件）。<a href="${sectionHref}">返回${sectionLabel}列表</a></p>`;
+      }
+    }
+
+    loadArticle();
+  </script>
+</body>
+</html>

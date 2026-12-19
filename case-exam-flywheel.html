@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASE 02 · 护理教学 AI 出题模型升级与数据飞轮 | 王瑞</title>
+  <meta
+    name="description"
+    content="上海宜云健康 AI 出题模块向本地自有模型平滑迁移复盘：从成本与知识点拆分出发，通过 50 份随机课件评测、96GB 显存 8000 字符拆页、20 家医院分级灰度与“材料→出题→入库→组卷→考后追踪”数据飞轮，使有效训练数据供给提升 7–10 倍。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html" class="is-active">工作</a>
+        <a href="./projects.html">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumbs" aria-label="面包屑导航">
+        <a href="./index.html">首页</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <a href="./work.html">工作</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span>CASE 02 · AI 出题模型升级与数据飞轮</span>
+      </nav>
+
+      <header class="page-head reveal">
+        <div class="tags">
+          <span class="tag">模型评测</span>
+          <span class="tag">分级灰度切流</span>
+          <span class="tag">数据飞轮</span>
+        </div>
+        <h1 class="page-title">护理教学 AI 出题模型升级与数据飞轮</h1>
+        <p class="page-en">Model Migration, Grayscale Routing &amp; Data Flywheel</p>
+        <div class="page-meta">
+          <span>上海宜云健康管理咨询有限公司</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>AI 产品经理</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="mono">2026.07 – 2026.09</span>
+        </div>
+      </header>
+
+      <div class="page-banner reveal" style="--d: 1">
+        <div class="cover cover--c02">
+          <img src="./sunflower-light-study.png" alt="CASE 02 封面纹理" />
+        </div>
+      </div>
+
+      <div class="split">
+        <aside class="toc" aria-label="案例目录">
+          <p class="toc-label">CASE 02 · 目录</p>
+          <ol>
+            <li><a href="#overview" class="is-active">30 秒速览</a></li>
+            <li><a href="#why">为什么要替换自有模型</a></li>
+            <li><a href="#strategy">评测、灰度与显存约束</a></li>
+            <li><a href="#architecture">切流与供给对比</a></li>
+            <li><a href="#flywheel">从材料到考场的数据飞轮</a></li>
+            <li><a href="#impact">成果与我的复盘</a></li>
+          </ol>
+          <div class="toc-callout">
+            <strong>7–10×</strong>
+            <span>有效训练数据供给提升 · 周新增 1,000 条样本</span>
+          </div>
+        </aside>
+
+        <div class="case-main">
+          <section id="overview" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">01</span>
+              <h2>30 秒速览</h2>
+            </div>
+            <p class="lead">
+              我主导了 AI 出题模块从外部 DeepSeek 向<strong>本地部署自有模型</strong>的平滑迁移。相比单纯省钱，这背后更关键的是两件事：一是把题目背后隐藏的<strong>知识点拆出来</strong>，帮医院看清护士的薄弱点、做有针对性的培训；二是在医学专业标注人员极难招的情况下，搭起一条<strong>从材料生成一路追踪到考后正确率</strong>的数据飞轮。最终通过 50 份随机真实课件评测、基于 <strong>96GB 显存</strong>的 8000 字符拆页与 20 家医院分级灰度，在守住用户体验的同时把有效训练数据供给提升了 <strong>7–10 倍</strong>。
+            </p>
+            <div class="result-strip">
+              <div>
+                <strong>1,000 条/周</strong>
+                <span>每周稳定沉淀新增训练数据，清洗后样本可用率达 70%</span>
+              </div>
+              <div>
+                <strong>7–10 倍</strong>
+                <span>有效供给由人工 60–100 条/周提升至约 700 条/周</span>
+              </div>
+              <div>
+                <strong>20 家医院</strong>
+                <span>10 家综合全量 + 10 家专科 30/70 分流，平稳守住体验</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="why" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">02</span>
+              <h2>为什么要替换自有模型</h2>
+            </div>
+            <blockquote class="pull">
+              如果只是为了“把 DeepSeek 换掉”，其实很难站得住脚。真正推着我们自研和替换模型的，是成本、业务天花板、政策要求与数据供给四个问题叠在了一起。
+            </blockquote>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="compare-kicker">01 · 成本与部署</span>
+                <h3>本地私有化部署降本控险</h3>
+                <p>外部 API 调用随医院和题量持续产生边际成本；自有模型部署在本地，长期能压低推理支出，也更契合医院对内部教学与题库数据不出域的诉求。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">02 · 真实检验</span>
+                <h3>把模型放到真实教学里练出来</h3>
+                <p>脱离真实业务场景很难验证自有模型的训练水平到底行不行——只有逐步接进生产流量，才能摸清它的真实短板，推动模型能力持续往上长。</p>
+              </div>
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">03 · 业务升级与政策导向</span>
+                <h3>拆分知识点，补齐医院精准培训闭环</h3>
+                <p>过去智能出题多用于非正式小测，正式大考仍靠教学负责人手工挑题组卷；旧题库只录题不拆知识点。训练自有模型的核心野心，是让模型把每道题蕴含的知识点拆出来，帮医院定位不同护士的薄弱点、开展有针对性的培训，呼应国家护理培训政策要求。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">04 · 供给瓶颈</span>
+                <h3>医学标注员难招，纯人工跟不上</h3>
+                <p>能判断一道医学护理题“准不准、专业不专业”的人极难招聘，原纯人工标注每周只能产出 60–100 条数据，根本撑不起自有模型的持续迭代。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">03</span>
+              <h2>评测、灰度与显存约束</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>50 份真实课件随机抽样评测：先摸清“三基”和“专科”的差距</h3>
+                  <p>从真实医院教学课件里随机抽样 50 份做双模型对照评测（涵盖基础护理“三基”与各类专科护理）。测完结果很清楚：<strong>三基类题目基本没问题，但专科类题目出现了不少基础性错误</strong>——核心原因就是自有模型在专科方向上见过的训练数据太少。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>20 家高频医院分级灰度：不能拿一线用户的信任去赌全量切换</h3>
+                  <p>既然“三基稳、专科弱”，一刀切全量切换肯定会让专科医院体验翻车。我挑选了 20 家高频使用的医院做分级灰度：10 家综合医院全量切自有模型加速攒数据，10 家专科医院只切 30%、留 70% DeepSeek 兜底。既守住专科体验底线，又能持续拿到真实场景里的纠错反馈。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>把 96GB 显存的工程限制，翻译成前端页面的拆页交互</h3>
+                  <p>和研发对齐部署条件时，他们告诉我一个硬限制：基于 <strong>96GB 显存</strong>推算，自有模型可用的上下文窗口上限大约在 <strong>8000 字符</strong>。如果直接让老师把一整份超长课件塞进去，不仅容易触发截断，出题考点也会发散。所以我直接在产品页面上做了<strong>超长材料拆分</strong>交互，把工程约束消解成老师一眼能懂的分段出题体验。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="compare-grid">
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">GENERAL · 10 家综合医院</span>
+                <h3>100% 全量切换自有模型</h3>
+                <p>以三基与通科教学为主，评测中基础错误率低，适合全量切换，优先验证本地推理稳定性并快速积累高质量反馈样本。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">SPECIALTY · 10 家专科医院</span>
+                <h3>30% 自有模型 / 70% DeepSeek 兜底</h3>
+                <p>受限于专科训练语料较少，严格控制切流比例，确保大多数出题体验不降级，同时定向采集最稀缺的专科纠错数据反哺模型迭代。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="architecture" class="case-block">
+            <div class="block-label">
+              <span class="mono">04</span>
+              <h2>切流与供给对比</h2>
+            </div>
+            <figure class="diagram reveal">
+              <div class="diagram-scroll">
+                <svg viewBox="0 0 600 230" role="img" aria-label="分级灰度切流与数据飞轮供给对比图">
+                  <text x="14" y="22" font-size="11.5" font-weight="600" fill="#181612">A. 20 家高频医院分级灰度切流（基于 96GB 显存 8000 字符上限做页面拆分）</text>
+                  <text x="14" y="48" font-size="11" fill="#585249">10 家综合医院</text>
+                  <rect x="120" y="34" width="466" height="20" rx="4" fill="#181612" class="svg-grow-bar" style="--s: 1"/>
+                  <text x="353" y="48" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FCFBF8" class="dn" style="--s: 2">100% 全量切换自有模型</text>
+
+                  <text x="14" y="80" font-size="11" fill="#585249">10 家专科医院</text>
+                  <rect x="264" y="66" width="322" height="20" rx="4" fill="#F4F1EA" stroke="#181612" stroke-opacity="0.16"/>
+                  <rect x="120" y="66" width="140" height="20" rx="4" fill="#F2BE32" class="svg-grow-bar" style="--s: 2"/>
+                  <text x="190" y="80" text-anchor="middle" font-size="10.5" font-weight="600" fill="#181612" class="dn" style="--s: 3">30% 自有模型</text>
+                  <text x="425" y="80" text-anchor="middle" font-size="10.5" fill="#585249">70% DeepSeek 兜底保障专科体验</text>
+
+                  <line x1="14" y1="108" x2="586" y2="108" stroke="#181612" stroke-opacity="0.1"/>
+                  <text x="14" y="130" font-size="11.5" font-weight="600" fill="#A86F05">B. 有效训练数据周供给对比（删除归因 + 修改对照 + 考后作答追踪）</text>
+
+                  <text x="14" y="160" font-size="11" fill="#585249">纯人工标注</text>
+                  <rect x="120" y="146" width="58" height="22" rx="4" fill="#8C8479" fill-opacity="0.4" class="svg-grow-bar" style="--s: 3"/>
+                  <text x="188" y="161" font-size="11" fill="#585249">60 – 100 条 / 周</text>
+
+                  <text x="14" y="196" font-size="11" font-weight="600" fill="#181612">数据飞轮闭环</text>
+                  <rect x="120" y="182" width="390" height="22" rx="4" fill="#F2BE32" fill-opacity="0.22" stroke="#D99B16"/>
+                  <rect x="120" y="182" width="273" height="22" rx="4" fill="#D99B16" class="svg-grow-bar" style="--s: 4"/>
+                  <text x="256" y="197" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FCFBF8" class="dn" style="--s: 5">有效可用 70%（~700 条/周）</text>
+                  <text x="518" y="197" font-size="11" font-weight="600" fill="#A86F05">7–10×</text>
+                  <text x="120" y="220" font-size="10" fill="#8C8479">每周新增总量 1,000 条 · 自动剔除雷同及极端异常样本</text>
+                </svg>
+              </div>
+              <figcaption>FIG 02 · 20 家高频医院分级灰度切流方案与数据飞轮有效周供给对比</figcaption>
+            </figure>
+          </section>
+
+          <section id="flywheel" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">05</span>
+              <h2>从材料到考场的数据飞轮</h2>
+            </div>
+            <p class="case-p">
+              过去系统里根本没有这条数据链路，出题完就散了。为了在不打扰老师正常备考的前提下持续沉淀高质量语料，我把整条生命周期串联成 <strong>材料上传 → AI 生成题目 → 入题库（删除/修改） → 选中进入考试 → 考后作答与正确率追踪</strong> 的闭环，并用三层信号把关数据质量：
+            </p>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>显性负样本：删除题目时的必填归因</h3>
+                  <p>教学负责人如果觉得某道 AI 题不可用而点击删除，我们要求补充简短归因（如表述有误、偏离材料、知识点不准等）。既不占用额外标注工时，又能精确记录模型到底错在哪一类问题上。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>隐性对照样本：改完入库的“生成前 / 修改后”配对</h3>
+                  <p>很多老师不会专门去点“评价”，但会顺手把题干、选项或答案改顺再入题库。我们直接把模型原始输出和老师修改入库的最终版本留成对照样本，天然构成最贴合医院真实标准的微调语料。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>考后真值校验：盯紧“被选进正式考试”的题目表现</h3>
+                  <p>考虑到出题人审校未必次次都特别严谨，仅靠入库前的人工确认还不够保险。我们继续往后追踪每一道题<strong>是否被选中进入考试、作答人次与单题正确率</strong>——重点盯防两类异常：一是<strong>是否出现大规模作答错误</strong>，二是<strong>基础简单题的偏差率是否过大</strong>。自动剔除雷同和极端异常样本后，真正经得起考场检验的数据才会被放进下一轮训练。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="compare-grid">
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">USABLE ~70% · 按训练用途分 3 层入池</span>
+                <h3>真正可用的数据怎么喂给模型？</h3>
+                <ul class="compare-list">
+                  <li><strong>SFT 高置信正样本（教模型“好题长什么样”）</strong>：必须连同对应的 ≤8000 字原始材料切片成对保留（防止脱离原文编造幻觉）；优先纳入“老师实质性修改后入库 + 进考场表现正常”的黄金样本，以及“直接采纳入库 + 达到一定作答人次且无大规模异常”的优质样本。</li>
+                  <li><strong>DPO 高质量偏好对（教模型“别那样出，要这样出”）</strong>：同一段材料下，把「AI 原始生成题（Rejected）」与「老师实质性修改后入库的题（Chosen）」组成偏好对；前提是修改具有实质性（改动医学表述、干扰项、答案或考点），而非仅改标点或错别字。</li>
+                  <li><strong>回归评测集负样本（专治反复翻车）</strong>：将老师删除且给出明确归因的题（偏离材料、答案有误、专科基础错误），以及审校漏看、考后暴露出大规模做错或简单题偏差率过大的“漏网翻车题”，沉淀进专科回归评测集，专门验证下一版模型有没有修掉且不退化。</li>
+                </ul>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">FILTERED ~30% · 四类必须洗掉的脏数据</span>
+                <h3>为什么有约 30% 数据会被剔除？</h3>
+                <ul class="compare-list">
+                  <li><strong>雷同刷屏样本（语义去重）</strong>：不同医院常上传高频“三基”课件（如无菌操作、心肺复苏），反复生成几乎一样的题；不做语义去重会稀释稀缺专科样本，导致模型越训越偏科。</li>
+                  <li><strong>弱信号与敷衍动作</strong>：只改了空格、标点或题号的“假修改”，以及老师删除时连续盲点第一个默认归因的敷衍标注。</li>
+                  <li><strong>材料残缺或脏输入</strong>：课件本身乱码、图片 OCR 失败，或原文里根本没提相关知识点却硬凑出来的幻觉题。</li>
+                  <li><strong>考后异常题与未验证“僵尸题”</strong>：考后大面积做错或简单题偏差率极高的题（大概率题干有歧义或答案有误）一律踢出正样本池；入库后长期未被任何考试选中且未修改的题置信度偏低，仅降权观察、不直接当金标。</li>
+                </ul>
+              </div>
+            </div>
+            <blockquote class="pull case-pull-sub">
+              总结来说，判断一条数据能不能喂回模型，我们卡住四道硬门槛：<strong>原文可追溯（带 ≤8000 字材料切片）、动作有实质信号（真修改 / 真归因）、下游结果验证过（进过考场且正确率分布正常）、以及分布去重（不被高频三基题刷屏）</strong>。把老师改前/改后做成偏好对，把考后翻车题捞进评测集，飞轮才不会“垃圾进、垃圾出”。
+            </blockquote>
+          </section>
+
+          <section id="impact" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">06</span>
+              <h2>成果与我的复盘</h2>
+            </div>
+            <ul class="checks">
+              <li>每周稳定沉淀新增训练数据 1,000 条，经清洗与考后异常过滤后样本可用率达 70%</li>
+              <li>有效训练数据供给由纯人工 60–100 条/周提升至约 700 条/周（提升约 7–10 倍）</li>
+              <li>20 家高频医院分级灰度过程平稳，在持续收集专科纠错样本的同时守住了出题体验底线</li>
+            </ul>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 01 · 关于垂类模型评测</span>
+              <h3>没有专业医学背景，就和一线用户共建纠错机制</h3>
+              <p>这段项目里最难推动的一件事，就是判断模型更新到底有没有影响用户体验——我没有护理专业背景，最多只能看出有没有明显的基础错误，没法替老师判别每一道专科题的临床严谨性。所以我把思路从“我自己闭门评测”转成<strong>和用户共建纠错机制</strong>：先靠灰度切流守住整体体验不下滑，再把删改归因融进日常出题流，让最懂业务的一线教学老师在正常工作中自然完成专业把关。</p>
+            </div>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 02 · 关于数据飞轮质量</span>
+              <h3>不能只信入库前的“点赞”，要用下游考场数据做二次校验</h3>
+              <p>在真实医院里，出题人审校有时并不算特别严谨，如果直接把“老师没删、入了库”的题全当成好样本喂回模型，很容易把隐性错误越训越放大。往后多追一步到“进入哪些考试、大规模错误率、简单题偏差率”，才算真正用真实业务结果兜住了数据飞轮的干净程度。</p>
+            </div>
+
+            <nav class="pager" aria-label="上下篇案例导航">
+              <a href="./case-nursing-archive.html">
+                <span class="mono">← PREV · CASE 01</span>
+                <strong>护理人员技术档案重构与 AI 智能筛选</strong>
+              </a>
+              <a class="next" href="./case-oa-ticket.html">
+                <span class="mono">NEXT · CASE 03 →</span>
+                <strong>OA 工单 AI 辅助分类落地与效率重构</strong>
+              </a>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span>CASE 02 · 上海宜云健康管理咨询有限公司</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

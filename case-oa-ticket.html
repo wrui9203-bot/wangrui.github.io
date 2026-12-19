@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASE 03 · OA 工单 AI 辅助分类落地与效率重构 | 王瑞</title>
+  <meta
+    name="description"
+    content="内蒙古华讯高科 OA 工单 AI 辅助分类复盘：拆解后台日志定位 27% 耗时与 32% 返工瓶颈，构建 50 条评测集验证本地 DeepSeek-R1-Distill-Qwen-7B 达 82% 准确率，以“AI 预推荐 + 人工确认”推进跨部门立项试点，线上采纳率 81%、单工单耗时由 6 分钟降至 3 分钟。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html" class="is-active">工作</a>
+        <a href="./projects.html">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumbs" aria-label="面包屑导航">
+        <a href="./index.html">首页</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <a href="./work.html">工作</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span>CASE 03 · OA 工单 AI 辅助分类</span>
+      </nav>
+
+      <header class="page-head reveal">
+        <div class="tags">
+          <span class="tag">模型选型评测</span>
+          <span class="tag">本地部署</span>
+          <span class="tag">PRD 与原型</span>
+        </div>
+        <h1 class="page-title">OA 工单 AI 辅助分类落地与效率重构</h1>
+        <p class="page-en">Local DeepSeek-7B Evaluation &amp; Enterprise Pilot</p>
+        <div class="page-meta">
+          <span>内蒙古华讯高科股份有限公司</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>产品经理实习生</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="mono">2026.03 – 2026.06</span>
+        </div>
+      </header>
+
+      <div class="page-banner reveal" style="--d: 1">
+        <div class="cover cover--c03">
+          <img src="./sunflower-light-study.png" alt="CASE 03 封面纹理" />
+        </div>
+      </div>
+
+      <div class="split">
+        <aside class="toc" aria-label="案例目录">
+          <p class="toc-label">CASE 03 · 目录</p>
+          <ol>
+            <li><a href="#overview" class="is-active">30 秒速览</a></li>
+            <li><a href="#challenge">后台数据诊断</a></li>
+            <li><a href="#strategy">评测选型与人机边界</a></li>
+            <li><a href="#architecture">试点效果对比</a></li>
+            <li><a href="#execution">跨部门立项与试点闭环</a></li>
+            <li><a href="#impact">成果与我的复盘</a></li>
+          </ol>
+          <div class="toc-callout">
+            <strong>81%</strong>
+            <span>线上分类采纳率 · 单工单耗时 6m → 3m</span>
+          </div>
+        </aside>
+
+        <div class="case-main">
+          <section id="overview" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">01</span>
+              <h2>30 秒速览</h2>
+            </div>
+            <p class="lead">
+              在华讯高科实习期间，我负责推动企业内部 OA 工单系统的 AI 提效改造。我没有一上来直接画 AI 方案，而是先拆后台流转日志把痛点算清（分类环节吃掉 <strong>27% 时长</strong>、返工率 <strong>32%</strong>），再用 <strong>50 条真实历史工单评测集</strong>验证本地部署 <strong>DeepSeek-R1-Distill-Qwen-7B</strong> 的可行性（准确率 <strong>82%</strong> > 人工基线 <strong>65%</strong>），最后以“AI 预推荐 + 人工一键确认”的交互拿到跨部门立项。试点上线后线上采纳率稳定在 <strong>81%</strong>，单工单分类耗时直接从 <strong>6 分钟砍到 3 分钟</strong>。
+            </p>
+            <div class="result-strip">
+              <div>
+                <strong>81% 采纳率</strong>
+                <span>试点上线后 AI 推荐分类线上采纳率稳定达到 81%，与离线评测高度吻合</span>
+              </div>
+              <div>
+                <strong>6m → 3m</strong>
+                <span>把“从零判断”变成“核对确认”，单工单分类耗时缩短 50%</span>
+              </div>
+              <div>
+                <strong>65% → 82%</strong>
+                <span>50 条真实历史工单评测集准确率提升 17 个百分点</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="challenge" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">02</span>
+              <h2>后台数据诊断</h2>
+            </div>
+            <blockquote class="pull">
+              切入点不是拍脑袋决定的——拉完 OA 后台工单流转日志把每一步拆开算账后，才发现最堵的一环其实藏在“处理前”的分类分派里。
+            </blockquote>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="compare-kicker">01 · 量化基线</span>
+                <h3>分类环节成了整条链路的阻塞点</h3>
+                <p>按“提交 → 分类分派 → 处理 → 结单”拆解后，单是分类分派就占了总处理时长的 <strong>27%</strong>（单均耗时 <strong>6 分钟</strong>），人工初分准确率只有 <strong>65%</strong>，导致高达 <strong>32%</strong> 的工单因为分错而被退回重派。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">02 · 返工归因</span>
+                <h3>口语化描述撞上复杂类目边界</h3>
+                <p>翻看返工工单后原因很具体：员工提单描述高度口语化，和系统里的多级工单类目对不上；再加上跨部门职责边界模糊、新人不熟分派规则，一遇到模糊工单就容易分偏、反复扯皮。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">03</span>
+              <h2>评测选型与人机边界</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>先立评测尺子：抽样 50 条真实历史工单做基线对比</h3>
+                  <p>在选模型之前，我先从已结单历史工单里抽样构建了 <strong>50 条真实评测集</strong>，既覆盖高频常规类目，也特意纳入了易误分返工的边界工单。以最终结单确认的分类作标准答案，把原有 <strong>65%</strong> 的人工初分准确率立为衡量尺子。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>兼顾内网安全与成本：验证本地 DeepSeek-R1-Distill-Qwen-7B</h3>
+                  <p>企业 OA 工单涉及内部业务数据，很难直接往公网 API 抛，算力预算也有限。因此我选择验证轻量级蒸馏模型 <strong>DeepSeek-R1-Distill-Qwen-7B（简称 DeepSeek-7B）</strong> 的本地部署可行性：通过梳理清晰的分类定义、补充易混边界示例、约束结构化标签输出（并过滤多余的 <code>&lt;think&gt;</code> 思维链以控制延迟），最终在 50 条评测集上拿到 <strong>82%</strong> 准确率，较人工基线提升 17 个百分点。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>克制画清人机边界：不做“全自动派单”，而是“预推荐 + 人工确认”</h3>
+                  <p>虽然 82% 已经显著高于人工，但反过来也意味着仍有近 18% 的误分风险。企业 OA 里一旦错派就会引发跨部门退单与扯皮，直接做全自动流转业务方根本不敢放行。所以在 PRD 和 Demo 里，我刻意把 AI 定位为<strong>辅助分派</strong>，而不是替人拍板。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="compare-grid">
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">ADOPTED · 辅助决策方案</span>
+                <h3>AI 预推荐 + 人工一键确认 / 改选</h3>
+                <p>系统提前把推荐分类填好，分派人员从过去“在多级类目里从零判断 6 分钟”变成“扫一眼核对确认或改选”。既稳稳拿到了 <strong>81%</strong> 的采纳率，也守住了错派兜底底线。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">REJECTED · 激进自动化方案</span>
+                <h3>全自动派单流转</h3>
+                <p>在模型准确率 82% 的阶段强推无人确认的自动分派，会让近五分之一的工单直接流错部门，不仅放大跨部门摩擦，还会迅速透支一线团队对 AI 功能的信任。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="architecture" class="case-block">
+            <div class="block-label">
+              <span class="mono">04</span>
+              <h2>试点效果对比</h2>
+            </div>
+            <figure class="diagram reveal">
+              <div class="diagram-scroll">
+                <svg viewBox="0 0 600 210" role="img" aria-label="OA 工单 AI 辅助分类效果对比图">
+                  <text x="14" y="22" font-size="11.5" font-weight="600" fill="#181612">50 条历史工单评测集验证 DeepSeek-7B 本地部署可行性 · 试点效果对比</text>
+
+                  <text x="14" y="54" font-size="11" fill="#585249">分类准确率 / 采纳率</text>
+                  <rect x="160" y="40" width="240" height="18" rx="4" fill="#F4F1EA" class="svg-grow-bar" style="--s: 1"/>
+                  <text x="410" y="53" font-size="10.5" fill="#8C8479">基线人工 65%（返工率 32%）</text>
+                  <rect x="160" y="64" width="304" height="18" rx="4" fill="#181612" class="svg-grow-bar" style="--s: 2"/>
+                  <text x="472" y="77" font-size="10.5" font-weight="600" fill="#181612" class="dn" style="--s: 3">评测 82% / 线上采纳 81%</text>
+
+                  <line x1="14" y1="104" x2="586" y2="104" stroke="#181612" stroke-opacity="0.1"/>
+                  <text x="14" y="136" font-size="11" fill="#585249">单工单分类耗时</text>
+                  <rect x="160" y="122" width="300" height="18" rx="4" fill="#8C8479" fill-opacity="0.32" class="svg-grow-bar" style="--s: 3"/>
+                  <text x="470" y="135" font-size="10.5" fill="#585249">6 分钟（占总处理时长 27%）</text>
+                  <rect x="160" y="146" width="150" height="18" rx="4" fill="#F2BE32" class="svg-grow-bar" style="--s: 4"/>
+                  <text x="320" y="159" font-size="10.5" font-weight="600" fill="#A86F05" class="dn" style="--s: 5">3 分钟（耗时降低 50%）</text>
+
+                  <g class="dn" style="--s: 5">
+                    <rect x="14" y="178" width="572" height="24" rx="4" fill="#F4F1EA"/>
+                    <text x="300" y="194" text-anchor="middle" font-size="10.5" fill="#585249">交付路径：后台数据基线诊断 → 50 条评测集选型 → PRD 与 Demo 跨部门立项 → 试点上线</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption>FIG 03 · DeepSeek-7B 本地化验证准确率与试点线上耗时对比</figcaption>
+            </figure>
+          </section>
+
+          <section id="execution" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">05</span>
+              <h2>跨部门立项与试点闭环</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>拿着“三件套”推评审，把立项风险摊在桌面上</h3>
+                  <p>实习生推动跨部门 AI 立项，最怕变成“空喊提效”。我在评审会上直接摆出三样东西：<strong>① 后台痛点账</strong>（27% 耗时 / 32% 返工）、<strong>② 50 条评测对比数据</strong>（82% vs 65%）、<strong>③ 完整 PRD + 可交互 Demo 原型</strong>，并明确埋下线上采纳率与分类耗时两个验收指标，打消了业务“怕乱派”和研发“怕重投入”的顾虑。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>离线评测 82% ≈ 线上采纳 81%：交叉验证抽样真实性</h3>
+                  <p>试点上线后，AI 推荐分类的线上采纳率稳定在 <strong>81%</strong>，几乎贴合离线 50 条评测集的 <strong>82%</strong>。这个吻合度反过来印证了前期评测集抽样确实贴近真实工单分布、没有严重过拟合，同时单工单平均分类耗时由 <strong>6 分钟降至 3 分钟</strong>。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>把那 ~19% 人工改选留成持续迭代的 Bad Case 池</h3>
+                  <p>上线不是终点。分派人员没有采纳而手动改选的那 ~19% 工单，天然暴露了最容易混淆的类目边界和新出现的口语化表达，刚好沉淀下来反哺后续的 Prompt 优化与分类规则梳理。</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section id="impact" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">06</span>
+              <h2>成果与我的复盘</h2>
+            </div>
+            <ul class="checks">
+              <li>试点上线后，AI 推荐分类线上采纳率稳定达到 81%，与离线评测 82% 高度一致</li>
+              <li>单工单分类平均耗时由 6 分钟缩短至 3 分钟（提效 50%）</li>
+              <li>通过 50 条历史评测集与 PRD / Demo 完整走通跨部门评审立项与试点验证</li>
+            </ul>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 01 · 关于 AI 项目立项</span>
+              <h3>推跨部门立项，靠的不是 PPT 画饼而是低成本验证</h3>
+              <p>哪怕只是一个 50 条样本的小评测集，只要它抽自真实历史工单、对比的是原有人工基线，就远比十页行业趋势更有说服力。先把痛点账算清，再用小成本把可行性和风险边界量化出来，跨部门合作才推得动。</p>
+            </div>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 02 · 关于人机协同边界</span>
+              <h3>准确率 82% 时最好的产品形态，是“副驾”而不是“自动驾驶”</h3>
+              <p>在错派成本高的企业内部系统里，强行追求全自动往往适得其反。先用“AI 预推荐 + 人工一键确认”稳稳吃掉一半耗时（6m → 3m）、拿到高采纳率建立信任，同时用人工改选的差集数据持续打磨能力，才是更务实的落地节奏。</p>
+            </div>
+
+            <nav class="pager" aria-label="上下篇案例导航">
+              <a href="./case-exam-flywheel.html">
+                <span class="mono">← PREV · CASE 02</span>
+                <strong>护理教学 AI 出题模型升级与数据飞轮</strong>
+              </a>
+              <a class="next" href="./case-translation-qa.html">
+                <span class="mono">NEXT · CASE 04 →</span>
+                <strong>跨境本地化 AI 审校工作流搭建</strong>
+              </a>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span>CASE 03 · 内蒙古华讯高科股份有限公司</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

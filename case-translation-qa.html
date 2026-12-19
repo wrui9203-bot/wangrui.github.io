@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASE 04 · 跨境本地化 AI 审校工作流搭建 | 王瑞</title>
+  <meta
+    name="description"
+    content="福州译国译民 50+ SKU 跨境本地化 AI 审校工作流复盘：从一线 40% 返工率痛点切入，基于 DeepSeek API 与 Dify 搭建三类高频错因分层质检流（10 篇样本约 70% 识别率），用 Cursor 封装轻量前端串联团队试点，审校效率提升 20%。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html" class="is-active">工作</a>
+        <a href="./projects.html">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumbs" aria-label="面包屑导航">
+        <a href="./index.html">首页</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <a href="./work.html">工作</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span>CASE 04 · 跨境本地化 AI 审校工作流</span>
+      </nav>
+
+      <header class="page-head reveal">
+        <div class="tags">
+          <span class="tag">Dify 工作流</span>
+          <span class="tag">DeepSeek API</span>
+          <span class="tag">Cursor 原型</span>
+        </div>
+        <h1 class="page-title">跨境本地化 AI 审校工作流搭建</h1>
+        <p class="page-en">Dify Workflow &amp; Cursor Pilot Frontend</p>
+        <div class="page-meta">
+          <span>福州译国译民集团有限公司</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>译员实习生</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="mono">2025.09 – 2025.12</span>
+        </div>
+      </header>
+
+      <div class="page-banner reveal" style="--d: 1">
+        <div class="cover cover--c04">
+          <img src="./sunflower-light-study.png" alt="CASE 04 封面纹理" />
+        </div>
+      </div>
+
+      <div class="split">
+        <aside class="toc" aria-label="案例目录">
+          <p class="toc-label">CASE 04 · 目录</p>
+          <ol>
+            <li><a href="#overview" class="is-active">30 秒速览</a></li>
+            <li><a href="#challenge">40% 返工率藏在哪</a></li>
+            <li><a href="#strategy">拆解工作流与产品取舍</a></li>
+            <li><a href="#architecture">工作流架构</a></li>
+            <li><a href="#execution">样本验证与团队试点</a></li>
+            <li><a href="#impact">成果与我的复盘</a></li>
+          </ol>
+          <div class="toc-callout">
+            <strong>+20%</strong>
+            <span>团队整体审校效率提升 · 同类错因重复率下降</span>
+          </div>
+        </aside>
+
+        <div class="case-main">
+          <section id="overview" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">01</span>
+              <h2>30 秒速览</h2>
+            </div>
+            <p class="lead">
+              这是我从<strong>一线译员</strong>真正跨向<strong>AI 产品思维</strong>的起点。在译国译民参与 <strong>50+ SKU</strong> 跨境本地化多译员协作时，我发现团队审校返工率高达 <strong>40%</strong>，大量精力都耗在了机械性的低级检查上。于是我自驱访谈了一线译员与审校，将返工根因收敛为“术语 / 格式 / 语气”三类高频问题，用 <strong>DeepSeek API + Dify</strong> 搭起分层审校工作流（10 篇样本识别率约 <strong>70%</strong>），又用 <strong>Cursor</strong> 封装了一个轻量前端让团队零门槛用起来，最终把整体审校效率提升了 <strong>20%</strong>。
+            </p>
+            <div class="result-strip">
+              <div>
+                <strong>+20% 效率</strong>
+                <span>试点落地后团队整体审校效率提升 20%，同类低级错因重复率下降</span>
+              </div>
+              <div>
+                <strong>~70% 识别率</strong>
+                <span>10 篇真实样本测试中，三类高频问题识别准确率约 70%</span>
+              </div>
+              <div>
+                <strong>50+ SKU</strong>
+                <span>面向多译员真实协作场景完成 Dify 工作流 + Cursor 前端串联试点</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="challenge" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">02</span>
+              <h2>40% 返工率藏在哪</h2>
+            </div>
+            <blockquote class="pull">
+              跨境电商本地化不是“一个人翻完一篇文章”，而是多译员并行推进 50+ SKU——只要缺少统一的前置质检，返工就会像滚雪球一样压到最后的审校身上。
+            </blockquote>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="compare-kicker">01 · 协作瓶颈</span>
+                <h3>审校时间被机械性检查吃掉了</h3>
+                <p>在 <strong>50+ SKU</strong> 并行交付中，审校返工率高达 <strong>40%</strong>。审校老师本该把精力放在信达雅和本地化表达上，却反复卡在核对用词、排查格式和统一口吻这些耗眼力又重复的体力活里。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">02 · 访谈归因</span>
+                <h3>返工集中在三类高频错因</h3>
+                <p>和一线译员、审校聊下来，反复出现的返工几乎都能归到三类：<strong>术语偏差</strong>（同一卖点或参数跨 SKU 译法不一）、<strong>格式不规范</strong>（单位、标点、大小写与换行细节遗漏）、以及<strong>品牌语气不一致</strong>（促销与说明文口吻时而过度直译、时而偏离目标市场语感）。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">03</span>
+              <h2>拆解工作流与产品取舍</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>为什么不用“一段超长 Prompt 丢给对话框”，而用 Dify 分层编排？</h3>
+                  <p>最开始我也试过直接把译稿贴进通用对话框让模型“帮忙审校”，但一次塞太多规则，模型很容易顾此失彼——挑出几个语气建议，却漏掉明显错写的格式或术语。所以我改用 <strong>DeepSeek API + Dify</strong> 拆成结构化节点，分别针对术语、格式、语气三类问题做分层校验，输出更稳、也方便按维度单独调优。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>克制产品定位：做“交稿前自检清单”，不做“一键全文重写”</h3>
+                  <p>样本测试下来，模型对高频问题的识别准确率大约在 <strong>70%</strong>。如果让它直接替译员改写全文，剩下的误判反而容易把本来正确的地道译文改坏、制造新的审校负担。因此我把工具定位于<strong>前置标出疑似问题与修改参考</strong>，最终拍板和定稿权始终留在译员和审校手里。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>为什么多花一步用 Cursor 搭轻量前端？</h3>
+                  <p>光把 Dify 工作流搭出来，其实很难让本来就很忙的译员真的天天用——登录后台、找工作流、填变量、看原始返回，每一步都是劝退。所以我用 <strong>Cursor</strong> 快速搭了一个打开即用的轻量审校前端，把底层的 API 调用藏起来，才真正推得动团队试点。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="compare-grid">
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">ADOPTED · 工作流 + 轻量前端</span>
+                <h3>Dify 分层质检 + Cursor 开箱即用</h3>
+                <p>术语、格式、语气各自独立校验、结构化输出疑似问题清单；译员粘稿即可自检，低门槛接入原有 50+ SKU 协作流程。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">REJECTED · 单次对话提示词</span>
+                <h3>通用对话框一锅炖式审校</h3>
+                <p>多规则混在同一段 Prompt 里容易漏检与漂移，且每次都靠个人手动复制维护提示词，没法稳定沉淀成团队共用流程。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="architecture" class="case-block">
+            <div class="block-label">
+              <span class="mono">04</span>
+              <h2>工作流架构</h2>
+            </div>
+            <figure class="diagram reveal">
+              <div class="diagram-scroll">
+                <svg viewBox="0 0 600 185" role="img" aria-label="跨境本地化 AI 审校工作流示意图">
+                  <g class="dn" style="--s: 0">
+                    <rect x="14" y="30" width="164" height="88" rx="6" fill="#FCFBF8" stroke="#181612" stroke-opacity="0.22"/>
+                    <text x="96" y="56" text-anchor="middle" font-size="12" font-weight="600" fill="#181612">50+ SKU 痛点定位</text>
+                    <text x="96" y="77" text-anchor="middle" font-size="11" fill="#A86F05" font-weight="600">审校返工率 40%</text>
+                    <text x="96" y="98" text-anchor="middle" font-size="10" fill="#8C8479">术语 / 格式 / 语气 3 类问题</text>
+                  </g>
+                  <path d="M178 74 H210" pathLength="1" class="dl" style="--s: 1" stroke="#181612" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <polygon points="210,70 218,74 210,78" fill="#181612" fill-opacity="0.55" class="dn" style="--s: 2"/>
+                  <g class="dn" style="--s: 2">
+                    <rect x="220" y="30" width="174" height="88" rx="6" fill="#FCFBF8" stroke="#D99B16" stroke-width="1.6"/>
+                    <text x="307" y="56" text-anchor="middle" font-size="12" font-weight="600" fill="#A86F05">DeepSeek API + Dify</text>
+                    <text x="307" y="77" text-anchor="middle" font-size="11" fill="#181612">AI 审校工作流编排</text>
+                    <text x="307" y="98" text-anchor="middle" font-size="10" fill="#585249">10 篇样本识别准确率约 70%</text>
+                  </g>
+                  <path d="M394 74 H424" pathLength="1" class="dl" style="--s: 3" stroke="#181612" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <polygon points="424,70 432,74 424,78" fill="#181612" fill-opacity="0.55" class="dn" style="--s: 4"/>
+                  <g class="dn" style="--s: 4">
+                    <rect x="434" y="30" width="152" height="88" rx="6" fill="#181612"/>
+                    <text x="510" y="56" text-anchor="middle" font-size="12" font-weight="600" fill="#FCFBF8">Cursor 前端试点</text>
+                    <text x="510" y="78" text-anchor="middle" font-size="12" font-weight="600" fill="#F2BE32">审校效率 +20%</text>
+                    <text x="510" y="98" text-anchor="middle" font-size="10" fill="#FCFBF8" fill-opacity="0.78">同类问题重复率下降</text>
+                  </g>
+                  <g class="dn" style="--s: 5">
+                    <rect x="14" y="138" width="572" height="30" rx="6" fill="#F4F1EA"/>
+                    <text x="300" y="157" text-anchor="middle" font-size="10.5" fill="#585249">一线译员访谈归因 + 低代码工作流 + AI 编程前端串联真实业务团队</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption>FIG 04 · 跨境本地化 AI 审校工作流与前端试点串联示意图</figcaption>
+            </figure>
+          </section>
+
+          <section id="execution" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">05</span>
+              <h2>样本验证与团队试点</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>10 篇真实稿件校准：先验证“抓得准不准”再进团队</h3>
+                  <p>在交给同事试用前，我先挑了 10 篇涵盖常见高频问题的真实译稿跑通基线测试，确认三类问题识别准确率达到约 <strong>70%</strong>、输出建议格式干净可读，没有添乱型的大量误报，才敢推到真实交付流程里。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>嵌进交稿前环节：不改变原有分工，先替审校挡一层</h3>
+                  <p>试点并没有推翻团队原来的翻译—审校分工，只是在译员交稿给审校前多加了一步轻量自检：用 Cursor 搭好的前端把术语、格式、语气三类隐患先标出来，译员花一两分钟快速核对修掉明显遗漏，再流入人工终审。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>同类低级错误明显减少，审校回归真正的高价值把关</h3>
+                  <p>跑顺之后，团队整体审校效率提升了 <strong>20%</strong>，过去反复扯皮的术语和格式低级错误重复出现率明显下降；审校老师也能把精力重新放回语言表达和本地化质感上。</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section id="impact" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">06</span>
+              <h2>成果与我的复盘</h2>
+            </div>
+            <ul class="checks">
+              <li>团队整体审校效率提升 20%，缓解 50+ SKU 并行交付下的返工压力</li>
+              <li>术语偏差、格式遗漏等同类低级问题重复出现率明显下降</li>
+              <li>用“一线归因 + Dify 编排 + Cursor 轻量前端”跑通了非技术背景快速交付业务微工具的闭环</li>
+            </ul>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 01 · 职业转向的起点</span>
+              <h3>语言敏感度 + AI 工具链，让我第一次看到产品杠杆</h3>
+              <p>作为英语专业学生，这段实习让我切身感受到：与其只把 AI 当成个人查词辅助，不如站到流程视角看清“大家都在重复踩哪个坑”，再把对语言和业务规则的理解封装成工具。哪怕只是一个轻量工作流，只要嵌进了真实协作流里，就能撬动整个团队的效率。</p>
+            </div>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 02 · 关于工具落地</span>
+              <h3>工作流跑通只算做完一半，最后一公里往往卡在交互门槛上</h3>
+              <p>在 Dify 里把节点连顺对我来说只是验证“技术可行”，真正让同事愿意在赶 deadline 时主动打开它，靠的是后来补上的那个 Cursor 轻量前端。把复杂配置藏到后台、留一个一眼能懂的入口，好工具才不会停在演示里。</p>
+            </div>
+
+            <nav class="pager" aria-label="上下篇案例导航">
+              <a href="./case-oa-ticket.html">
+                <span class="mono">← PREV · CASE 03</span>
+                <strong>OA 工单 AI 辅助分类落地与效率重构</strong>
+              </a>
+              <a class="next" href="./work.html">
+                <span class="mono">BACK TO LIST →</span>
+                <strong>返回全部工作案例</strong>
+              </a>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span>CASE 04 · 福州译国译民集团有限公司</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

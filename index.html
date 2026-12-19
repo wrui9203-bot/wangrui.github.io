@@ -1,28 +1,194 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>王瑞 · AI 产品经理 | Portfolio</title>
-    <meta
-      name="description"
-      content="王瑞（Wang Rui）—— AI 产品经理个人策展作品集。聚焦 ToB 医疗 SaaS 重构、模型评测与数据飞轮、AI 工作流与原生音频调度设计。"
-    />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <script type="module" crossorigin src="./assets/index-CYj_iFVA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C7FlOcxR.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>王瑞 · AI 产品经理 | Portfolio</title>
+  <meta
+    name="description"
+    content="王瑞（Wang Rui）—— AI 产品经理个人网站。聚焦 ToB 医疗 SaaS 重构、模型评测与数据飞轮、Rina FM 与产品研究。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container" style="max-width:1120px;">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en" style="font-style:normal;letter-spacing:.08em;font-size:.82rem;">· WANG RUI</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html" class="is-active">首页</a>
+        <a href="./work.html">工作</a>
+        <a href="./projects.html">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right" style="display:flex;align-items:center;">
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="db-wrap">
+    <div class="container">
+      <div class="dbento">
+
+        <!-- 1. Hero 2x2：向日葵油画 + 极简名片 -->
+        <section class="db db-hero reveal">
+          <img class="db-hero-img" src="./sunflower-light-study.png" alt="向日葵光影抽象油画" />
+          <div class="db-hero-scrim" aria-hidden="true"></div>
+          <div class="db-hero-content">
+            <h1 class="db-hero-name">王瑞</h1>
+            <p class="db-hero-role"><em>Wang Rui</em> · AI 产品经理</p>
+            <p class="db-hero-desc">用评测集、数据飞轮与产品调度，让大模型稳定交付。</p>
+            <span class="db-hero-edu">华南农业大学 · 英语（2023–2027）</span>
+          </div>
+        </section>
+
+        <!-- 2. 右上 铬黄格：CASE 02 详情页 -->
+        <a class="db db-gold reveal" style="--d: 1" href="./case-exam-flywheel.html">
+          <div class="db-card-head">
+            <span>工作案例 · 宜云健康</span>
+            <span class="db-arrow">↗</span>
+          </div>
+          <span class="db-num">7–10×</span>
+          <div>
+            <h2 class="db-case-title">AI 出题模型与数据飞轮</h2>
+            <p class="db-case-sub">有效训练数据供给提升</p>
+          </div>
+        </a>
+
+        <!-- 3. 右上 象牙格：CASE 01 详情页 -->
+        <a class="db db-metric reveal" style="--d: 2" href="./case-nursing-archive.html">
+          <div class="db-card-head">
+            <span>工作案例 · 宜云健康</span>
+            <span class="db-arrow">↗</span>
+          </div>
+          <span class="db-num">10<small>家</small></span>
+          <div>
+            <h2 class="db-case-title">护理技术档案重构</h2>
+            <p class="db-case-sub">AI 编程独立全链路上线</p>
+          </div>
+        </a>
+
+        <!-- 4. 右中 深墨格：工作经历 -->
+        <a class="db db-ink reveal" style="--d: 2" href="./work.html">
+          <div class="db-ink-head">
+            <span>EXPERIENCE · 工作经历</span>
+            <span class="db-ink-all db-arrow">全部案例 ↗</span>
+          </div>
+          <ul class="db-ink-list">
+            <li>
+              <span class="yr">2026</span>
+              <span class="sep">·</span>
+              <span class="co">上海宜云健康</span>
+              <span class="sep">·</span>
+              <span class="rl">医疗 SaaS 重构与模型飞轮</span>
+            </li>
+            <li>
+              <span class="yr">2026</span>
+              <span class="sep">·</span>
+              <span class="co">内蒙古华讯高科</span>
+              <span class="sep">·</span>
+              <span class="rl">OA 工单 AI 分类（81% 采纳）</span>
+            </li>
+            <li>
+              <span class="yr">2025</span>
+              <span class="sep">·</span>
+              <span class="co">福州译国译民</span>
+              <span class="sep">·</span>
+              <span class="rl">跨境 AI 审校工作流（+20%）</span>
+            </li>
+          </ul>
+        </a>
+
+        <!-- 5. 左下 精选/最新研究（由 content/index.json 自动加载） -->
+        <a class="db db-note reveal" style="--d: 3" href="./article.html?type=notes&id=bestie-ai" data-home-note>
+          <div>
+            <div class="db-note-kicker">FEATURED NOTE · 精选研究</div>
+            <h2 class="db-note-title">拆解 Bestie AI：<br>为什么“五个朋友”更让人开口</h2>
+          </div>
+          <div class="db-note-thumb">
+            <img src="./content/notes/bestie-ai/screenshots/bestie_official_5friends.webp" alt="Bestie AI 五位 AI 朋友" />
+          </div>
+        </a>
+
+        <!-- 6. 中下 普鲁士蓝 Rina FM（个人项目） -->
+        <a class="db db-rina reveal" style="--d: 3" href="./project-rina-fm.html">
+          <div class="db-card-head">
+            <span>个人项目 · AI 音频</span>
+            <span class="db-arrow">↗</span>
+          </div>
+          <div class="db-rina-title-row">
+            <h2 class="db-rina-title">
+              Rina FM
+              <small>24 小时 AI 虚拟电台</small>
+            </h2>
+            <div class="eq is-playing" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p class="db-rina-desc">DeepSeek 编导 + TTS 预生成，8 时段自动切氛围</p>
+        </a>
+
+        <!-- 7. 右下 随笔（由 content/index.json 自动加载；为空时显示干净空状态） -->
+        <a class="db db-essay is-empty reveal" style="--d: 4" href="./essays.html" data-home-essay>
+          <div class="db-card-head">
+            <span>ESSAY · 随笔</span>
+            <span class="db-arrow">↗</span>
+          </div>
+          <h2 class="db-essay-title">第一篇随笔正在路上</h2>
+          <p class="db-essay-sub">用来记录零散想法与日常观察。</p>
+        </a>
+
+        <!-- 8. 底栏左：核心能力胶囊 -->
+        <section class="db db-stack reveal" style="--d: 4" aria-label="核心能力">
+          <span class="db-bar-label">CORE STACK</span>
+          <div class="db-pills">
+            <span class="db-pill">模型评测</span>
+            <span class="db-pill">数据飞轮</span>
+            <span class="db-pill">ToB SaaS</span>
+            <span class="db-pill">Dify</span>
+            <span class="db-pill">SQL</span>
+          </div>
+        </section>
+
+        <!-- 9. 底栏右：联系与简历 -->
+        <section class="db db-contact reveal" style="--d: 4" aria-label="联系方式与简历">
+          <div class="db-contact-left">
+            <span class="db-bar-label">CONTACT</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--muted);" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <div class="db-contact-actions">
+            <button type="button" class="db-btn db-btn-dark" data-copy-email>复制邮箱</button>
+            <button type="button" class="db-btn db-btn-line" data-print>导出简历</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
 </html>

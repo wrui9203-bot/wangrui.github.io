@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rina FM · 24 小时 AI 虚拟电台 | 王瑞</title>
+  <meta
+    name="description"
+    content="个人项目 Rina FM 复盘：源于童年低电压停电夜里听收音机音乐频道的陪伴记忆，整合 DeepSeek 编导、MiniMax TTS、网易云曲库与 Web Audio API 跑通 24 小时 AI 虚拟电台，并以预生成缓存和异常降级解决接口与延迟难题。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html">工作</a>
+        <a href="./projects.html" class="is-active">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumbs" aria-label="面包屑导航">
+        <a href="./index.html">首页</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <a href="./projects.html">项目</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span>Rina FM · 24 小时 AI 虚拟电台</span>
+      </nav>
+
+      <header class="page-head reveal">
+        <div class="tags">
+          <span class="tag">AI 原生音频</span>
+          <span class="tag">产品调度</span>
+          <span class="tag">全栈 MVP</span>
+        </div>
+        <h1 class="page-title">Rina FM · 24 小时 AI 虚拟电台</h1>
+        <p class="page-en">24-Hour AI Virtual Radio &amp; Pre-generation Scheduler</p>
+        <div class="page-meta">
+          <span>个人项目</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>AI 产品经理</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="mono">2026.03 – 2026.05</span>
+        </div>
+      </header>
+
+      <div class="page-banner reveal" style="--d: 1">
+        <div class="cover cover--rina">
+          <img src="./sunflower-light-study.png" alt="Rina FM 封面纹理" />
+        </div>
+      </div>
+
+      <div class="split">
+        <aside class="toc" aria-label="项目目录">
+          <p class="toc-label">Rina FM · 目录</p>
+          <ol>
+            <li><a href="#overview" class="is-active">30 秒速览</a></li>
+            <li><a href="#origin">缘起与产品定位</a></li>
+            <li><a href="#strategy">体验收敛与 Guardrails</a></li>
+            <li><a href="#architecture">四层链路架构</a></li>
+            <li><a href="#pitfalls">三个大坑与调度解法</a></li>
+            <li><a href="#impact">成果与我的心得</a></li>
+          </ol>
+          <div class="toc-callout">
+            <strong>24h</strong>
+            <span>8 时段自动切氛围 · AI 原生音频 MVP</span>
+          </div>
+        </aside>
+
+        <div class="case-main">
+          <section id="overview" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">01</span>
+              <h2>30 秒速览</h2>
+            </div>
+            <p class="lead">
+              Rina FM 是我从 0 到 1 独立跑通的一个 <strong>24 小时 AI 虚拟电台</strong>个人项目。它起源于我对收音机天然的好感——小时候家里低电压看不了电视，只能在黑暗里听音乐频道。长大后 AI 出现，我第一次真切地想用它去做一点<strong>安静的陪伴</strong>，陪那些和曾经的我一样需要背景声音的人。产品上我把体验压到极致轻：“<strong>一键即播、零选择负担、8 时段自动切氛围</strong>”，并串起 <strong>DeepSeek 编导、MiniMax TTS、网易云曲库与 Web Audio 混音</strong>跑通完整 MVP；中间踩过最疼的三个坑——网易云 API 接入、TTS 延迟，最后靠<strong>并行预生成缓存和异常降级兜底</strong>才真正听起来像一台不断的电台。
+            </p>
+            <div class="result-strip">
+              <div>
+                <strong>8 时段</strong>
+                <span>按真实时间自动切换节目氛围与播报节奏</span>
+              </div>
+              <div>
+                <strong>4 层链路</strong>
+                <span>编导、播音、曲库、混音完整跑通可运行 MVP</span>
+              </div>
+              <div>
+                <strong>预生成与兜底</strong>
+                <span>并行缓存抵消延迟，异常降级守住收听不断档</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="origin" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">02</span>
+              <h2>缘起与产品定位</h2>
+            </div>
+            <blockquote class="pull">
+              小时候家里经常低电压，看不了电视，晚上只能守着收音机听音乐频道。那种在黑暗里突然传出人声和旋律的感觉让我一直记到现在——电台确实能给孤独的灵魂以陪伴。
+            </blockquote>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="compare-kicker">01 · 音乐软件的痛点</span>
+                <h3>越想放松，越不想“挑歌”</h3>
+                <p>打开音乐 App 往往要刷歌单、切推荐、决定“我现在想听什么”；可真正疲惫或者安静做事的时候，人想要的其实是“按一下开关，声音自己流过来”的零选择负担。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">02 · 传统电台的局限</span>
+                <h3>少了贴合当下时段的轻陪伴感</h3>
+                <p>录播播客是固定且冗长的主题，很难随时插进来当背景音；我想做的是一台像旧收音机一样永远在线、却又能随清晨到深夜自然调整语气与氛围的 AI 轻陪伴电台。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="strategy" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">03</span>
+              <h2>体验收敛与 Guardrails</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>克制交互：只留“一键即播”，去掉所有打断心流的选项</h3>
+                  <p>很多 AI 音频项目喜欢塞一堆参数、音色选择器或聊天输入框，结果把轻陪伴做成了工具软件。我把核心路径收敛到“打开就能听”，不逼用户做配置，也不让复杂表单抢走收听本身。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>8 个时段自动流转：让电台真的“跟着时间呼吸”</h3>
+                  <p>按一天 24 小时的作息切分出 8 个时段规则，自动匹配对应的曲风歌单和串词氛围——同样是打开电台，午后和深夜听到的语气、节奏与选曲情绪是不同的，让人产生真实的时间陪伴感。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>内容 Guardrails：不尬聊、不说教、不抢歌</h3>
+                  <p>电台的灵魂是“分寸感”。我在编导层加了明确的 Guardrails 约束，控制串词长度、语态与禁区——只做轻盈自然的小段过渡，避免 AI 喋喋不休地自嗨、强行灌鸡汤，或生成不适合直接送进 TTS 朗读的符号和书面语。</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section id="architecture" class="case-block">
+            <div class="block-label">
+              <span class="mono">04</span>
+              <h2>四层链路架构</h2>
+            </div>
+            <figure class="diagram reveal">
+              <div class="diagram-scroll">
+                <svg viewBox="0 0 600 185" role="img" aria-label="Rina FM 四层 AI 链路与预生成调度架构图">
+                  <g class="dn" style="--s: 0">
+                    <rect x="12" y="24" width="124" height="78" rx="6" fill="#FCFBF8" stroke="#181612" stroke-opacity="0.22"/>
+                    <text x="74" y="51" text-anchor="middle" font-size="11.5" font-weight="600" fill="#181612">编导层</text>
+                    <text x="74" y="71" text-anchor="middle" font-size="10.5" fill="#A86F05" font-weight="600">DeepSeek</text>
+                    <text x="74" y="89" text-anchor="middle" font-size="9.5" fill="#8C8479">串词生成</text>
+                  </g>
+                  <path d="M136 63 H154" pathLength="1" class="dl" style="--s: 1" stroke="#181612" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <polygon points="154,59 161,63 154,67" fill="#181612" fill-opacity="0.55" class="dn" style="--s: 2"/>
+
+                  <g class="dn" style="--s: 2">
+                    <rect x="162" y="24" width="124" height="78" rx="6" fill="#FCFBF8" stroke="#D99B16" stroke-width="1.5"/>
+                    <text x="224" y="51" text-anchor="middle" font-size="11.5" font-weight="600" fill="#181612">播音层</text>
+                    <text x="224" y="71" text-anchor="middle" font-size="10.5" fill="#A86F05" font-weight="600">MiniMax TTS</text>
+                    <text x="224" y="89" text-anchor="middle" font-size="9.5" fill="#8C8479">语音合成</text>
+                  </g>
+                  <path d="M286 63 H304" pathLength="1" class="dl" style="--s: 3" stroke="#181612" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <polygon points="304,59 311,63 304,67" fill="#181612" fill-opacity="0.55" class="dn" style="--s: 4"/>
+
+                  <g class="dn" style="--s: 4">
+                    <rect x="312" y="24" width="124" height="78" rx="6" fill="#FCFBF8" stroke="#181612" stroke-opacity="0.22"/>
+                    <text x="374" y="51" text-anchor="middle" font-size="11.5" font-weight="600" fill="#181612">曲库层</text>
+                    <text x="374" y="71" text-anchor="middle" font-size="10.5" fill="#181612">网易云 API</text>
+                    <text x="374" y="89" text-anchor="middle" font-size="9.5" fill="#8C8479">代理与歌单</text>
+                  </g>
+                  <path d="M436 63 H454" pathLength="1" class="dl" style="--s: 5" stroke="#181612" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <polygon points="454,59 461,63 454,67" fill="#181612" fill-opacity="0.55" class="dn" style="--s: 5"/>
+
+                  <g class="dn" style="--s: 5">
+                    <rect x="462" y="24" width="126" height="78" rx="6" fill="#1E3850"/>
+                    <text x="525" y="51" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FCFBF8">混音层</text>
+                    <text x="525" y="71" text-anchor="middle" font-size="10.5" fill="#F2BE32" font-weight="600">Web Audio API</text>
+                    <text x="525" y="89" text-anchor="middle" font-size="9.5" fill="#FCFBF8" fill-opacity="0.78">前端无缝衔接</text>
+                  </g>
+
+                  <g class="dn" style="--s: 6">
+                    <line x1="12" y1="124" x2="588" y2="124" stroke="#181612" stroke-opacity="0.1"/>
+                    <rect x="12" y="138" width="576" height="32" rx="6" fill="#F4F1EA"/>
+                    <text x="300" y="158" text-anchor="middle" font-size="10.5" fill="#585249">Radio Scheduler 并行预生成缓存 · 时段规则与 Guardrails 过滤 · TTS 异常降级兜底</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption>FIG 01 · Rina FM 四层 AI 链路与 Radio Scheduler 并行预生成调度架构</figcaption>
+            </figure>
+          </section>
+
+          <section id="pitfalls" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">05</span>
+              <h2>三个大坑与调度解法</h2>
+            </div>
+            <p class="case-p">
+              把四个服务接通跑出第一声其实不算难，真正决定它“能不能像一台真正的电台一样听下去”的，是我中途踩过的这三个实打实的工程坑：
+            </p>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>坑一：网易云 API 接入与曲库稳定性</h3>
+                  <p>实际接歌单和音频流时，跨域、接口代理、音源失效与曲目可用性是最早绊住我的问题。最后通过单独抽象曲库代理层与有效曲目过滤，把不稳定音源隔离在播放调度之外，尽量保证切歌时不会突然静音。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>坑二：TTS 与大模型串行带来的“冷场延迟”</h3>
+                  <p>如果等一首歌放完再去调 DeepSeek 写串词、再调 MiniMax TTS 合成语音，中间那几秒钟的沉默会瞬间击碎电台的沉浸感。音频陪伴产品里，<strong>哪怕多等两秒，用户都会出戏</strong>。</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>解法：Radio Scheduler 并行预生成缓存 + 异常降级兜底</h3>
+                  <p>与其硬等上游变快，不如在产品调度层把时间“藏”起来——趁当前歌曲和串词正在播放时，<strong>并行预生成并缓存下一段串词和 TTS 音频</strong>，再由 Web Audio API 做平滑衔接；同时一旦遇到 TTS 超时或合成失败，自动触发<strong>降级兜底</strong>（跳过播报、无缝切入下一首音乐），宁可少说一句话，也绝不让电台卡死静音。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="compare-grid">
+              <div class="compare-card is-accent">
+                <span class="compare-kicker">ADOPTED · 产品层调度</span>
+                <h3>并行预生成缓存 + 异常降级</h3>
+                <p>利用当前曲目播放窗口提前完成下一段串词与语音合成，切换零等待；上游异常时平滑降级为纯音乐衔接，守住连续收听体验。</p>
+              </div>
+              <div class="compare-card">
+                <span class="compare-kicker">REJECTED · 朴素串行调用</span>
+                <h3>播完一首再实时生成下一段</h3>
+                <p>大模型 + TTS 双重网络耗时直接暴露在歌曲间隙里，一次波动就会冷场甚至断播，完全失去了电台应有的松弛感。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="impact" class="case-block reveal">
+            <div class="block-label">
+              <span class="mono">06</span>
+              <h2>成果与我的心得</h2>
+            </div>
+            <ul class="checks">
+              <li>独立跑通 DeepSeek + MiniMax TTS + 网易云 API + Web Audio 四层链路的可运行 MVP</li>
+              <li>用 Radio Scheduler 并行预生成缓存消除切换等待感，用异常降级兜底守住收听连续性</li>
+              <li>沉淀了 AI 原生音频产品在延迟抵消、氛围规则与内容 Guardrails 上的完整调度实践</li>
+            </ul>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 01 · 关于做 AI 陪伴的初心</span>
+              <h3>从童年黑暗里的收音机，到第一次想用 AI 帮到自己和同类人</h3>
+              <p>小时候家里低电压、黑灯瞎火里只能听收音机音乐频道的记忆，一直是我做 Rina FM 的源头。我知道那种在安静时刻被一段温柔声音接住的感觉有多珍贵。AI 的诞生确实给了解决孤独问题的新可能——这也是我<strong>第一次发自内心地想用 AI 去陪伴这类人，同时也陪伴我自己</strong>。</p>
+            </div>
+
+            <div class="takeaway-box">
+              <span class="takeaway-kicker">TAKEAWAY 02 · 关于 AI 原生产品的体验</span>
+              <h3>当模型一时变不快时，产品调度就是最好的体验护城河</h3>
+              <p>做音频 MVP 最大的收获是：不要被动等着 API 延迟降到零。只要看准播放与生成之间的时间窗口，用预生成缓存把延迟藏在后台、用降级兜底消除断流焦虑，产品在当下就已经能交付出超越模型本身限制的温柔体验。</p>
+            </div>
+
+            <nav class="pager" aria-label="返回导航">
+              <a href="./projects.html">
+                <span class="mono">← BACK TO PROJECTS</span>
+                <strong>返回个人项目列表</strong>
+              </a>
+              <a class="next" href="./work.html">
+                <span class="mono">EXPLORE WORK →</span>
+                <strong>查看工作经历与案例</strong>
+              </a>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span>个人项目 · Rina FM（2026.03 – 2026.05）</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

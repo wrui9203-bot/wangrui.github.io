@@ -1,0 +1,18 @@
+{
+  "notes": [
+    {
+      "id": "bestie-ai",
+      "title": "拆解 Bestie AI：为什么“五个朋友”比“一个 AI”更容易让人开口？",
+      "homeTitle": "拆解 Bestie AI：\n为什么“五个朋友”更让人开口",
+      "date": "2026-12-18",
+      "readTime": "约 10 分钟阅读",
+      "tags": ["竞品拆解", "AI 陪伴", "多智能体"],
+      "summary": "从 iPhone 真机实测、8 轮付费卡点到美/日区 100 条 App Store 原始评论拆解：五个分工明确的“非恋爱朋友”如何避开单 AI 顺从疲劳，又在多角色同步失误时踩中哪些信任暗礁？附 5 张实测配图与架构反推。",
+      "cover": "content/notes/bestie-ai/screenshots/bestie_official_5friends.webp",
+      "path": "content/notes/bestie-ai/index.md",
+      "pinned": false,
+      "featuredOnHome": true
+    }
+  ],
+  "essays": []
+}

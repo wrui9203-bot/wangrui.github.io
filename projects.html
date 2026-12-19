@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人项目 · 王瑞 | AI 产品经理</title>
+  <meta name="description" content="王瑞的个人项目与独立 AI 产品原型。" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E5'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23C88A14' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%239E4F22' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23E4B235'/%3E%3Cpath d='M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2' stroke='%231E3850' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="./index.html">
+        <span class="brand-zh">王瑞</span>
+        <span class="brand-en">Wang Rui</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="./index.html">首页</a>
+        <a href="./work.html">工作</a>
+        <a href="./projects.html" class="is-active">项目</a>
+        <a href="./notes.html">研究</a>
+        <a href="./essays.html">随笔</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn btn-dark btn-sm" data-print>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>导出简历</span>
+        </button>
+        <button type="button" class="nav-toggle" aria-label="打开导航菜单" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <header class="col-head reveal">
+        <h1>个人项目与产品原型<em>Personal Projects</em></h1>
+        <p>脱离业务命题后，自己定义体验并借助 AI 编程跑通的独立项目，点击进入完整详情页。</p>
+      </header>
+
+      <div class="notes-list">
+        <a class="note-card reveal" href="./project-rina-fm.html">
+          <div class="note-thumb cover cover--rina">
+            <img src="./sunflower-light-study.png" alt="" aria-hidden="true" />
+            <span class="thumb-badge thumb-badge--dark">24H · AI RADIO</span>
+          </div>
+          <div class="note-body">
+            <div class="tags">
+              <span class="tag">AI 原生音频</span>
+              <span class="tag tag-plain">DeepSeek 编导</span>
+              <span class="tag tag-plain">MiniMax TTS</span>
+              <span class="tag tag-plain">Web Audio</span>
+            </div>
+            <h2 class="note-title">Rina FM · 24 小时 AI 虚拟电台</h2>
+            <p class="note-excerpt">
+              聚焦轻陪伴场景，定义“一键即播、零选择负担、8 时段自动切氛围”产品体验；整合 DeepSeek 编导、MiniMax TTS、网易云曲库与 Web Audio API 混音，并以 Radio Scheduler 预生成缓存抵消模型延迟。
+            </p>
+            <div class="note-meta">
+              <span>2026.03 – 2026.05 · AI 产品经理</span>
+              <span class="link-arrow">
+                <span>阅读全文</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+              </span>
+            </div>
+          </div>
+        </a>
+
+        <div class="notes-soon reveal">
+          <div>
+            <h3>后续项目排期 · 持续将产品想法落地为可运行原型</h3>
+            <p>新孵化的独立 AI 项目完成验证与复盘后，将陆续归档至此并同步至首页。</p>
+          </div>
+          <span class="mono" style="font-size:.74rem;color:var(--muted);">COMING NEXT</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="simple-foot">
+    <div class="container">
+      <span>王瑞 · AI 产品经理 · 17678027831@163.com</span>
+      <span><a href="./index.html">返回首页</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i></i>
+    <span></span>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
