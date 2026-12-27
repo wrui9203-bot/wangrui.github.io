@@ -1,6 +1,19 @@
 {
   "notes": [
     {
+      "id": "xingye",
+      "title": "拆解星野：它不是 AI 聊天软件，而是一款大模型驱动的“类 Galgame”",
+      "homeTitle": "拆解星野：\n大模型驱动的“类 Galgame”",
+      "date": "2026-12-27",
+      "readTime": "约 8 分钟阅读",
+      "tags": ["竞品拆解", "AI 陪伴", "类 Galgame"],
+      "summary": "换一个视角拆解 MiniMax 旗下星野：它对现实几乎不做干预，而是靠专属设定、旁白、小灯泡分支与星念抽卡搭起平行虚拟剧情；同时结合 50 条国区实时评论与 21 号令强监管，讨论口碑剪刀差与语音“伪人感”陷阱。",
+      "cover": "content/notes/xingye/screenshots/xingye_official_chat_galgame.jpg",
+      "path": "content/notes/xingye/index.md",
+      "pinned": false,
+      "featuredOnHome": false
+    },
+    {
       "id": "bestie-ai",
       "title": "拆解 Bestie AI：为什么“五个朋友”比“一个 AI”更容易让人开口？",
       "homeTitle": "拆解 Bestie AI：\n为什么“五个朋友”更让人开口",

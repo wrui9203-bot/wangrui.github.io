@@ -183,12 +183,17 @@
         const firstH1 = bodyEl.querySelector('h1');
         if (firstH1) firstH1.remove();
 
-        // 修正相对图片路径并包装为 figure + figcaption
+        // 修正相对图片路径并包装为 figure + figcaption（竖图自动居中限宽）
         bodyEl.querySelectorAll('img').forEach((img) => {
           const rawSrc = img.getAttribute('src');
           if (isRelativeUrl(rawSrc)) {
             img.setAttribute('src', baseDir + rawSrc);
           }
+          const applyOrientation = (el) => {
+            if (el.naturalWidth && el.naturalHeight && el.naturalHeight > el.naturalWidth * 1.15) {
+              el.classList.add('is-portrait');
+            }
+          };
           const parent = img.parentElement;
           if (parent && parent.tagName === 'P' && parent.childNodes.length === 1) {
             const fig = document.createElement('figure');
@@ -200,6 +205,11 @@
               fig.appendChild(cap);
             }
             parent.replaceWith(fig);
+            if (clone.complete) applyOrientation(clone);
+            else clone.addEventListener('load', () => applyOrientation(clone), { once: true });
+          } else {
+            if (img.complete) applyOrientation(img);
+            else img.addEventListener('load', () => applyOrientation(img), { once: true });
           }
         });
 

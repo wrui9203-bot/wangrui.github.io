@@ -329,7 +329,7 @@
       const soonHtml = type === 'notes'
         ? `<div class="notes-soon reveal is-in">
             <div>
-              <h3>后续研究排期 · 星野 / 豆包等 AI 陪伴产品拆解</h3>
+              <h3>后续研究排期 · 豆包等 AI 陪伴产品拆解</h3>
               <p>草稿润色定稿后归档至 content/notes/ 并登记清单，栏目页与首页将自动同步更新。</p>
             </div>
             <span class="mono" style="font-size:.74rem;color:var(--muted);">COMING NEXT</span>
