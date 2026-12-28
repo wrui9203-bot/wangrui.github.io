@@ -2265,7 +2265,18 @@ button.db:hover .db-arrow { transform: translate(2px, -2px); }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
+.db-contact-mail {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s;
+}
+.db-contact-mail:hover { color: var(--gold-text); }
 .db-contact-actions {
   display: flex;
   align-items: center;
