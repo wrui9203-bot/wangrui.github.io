@@ -600,7 +600,28 @@ a:hover > .link-arrow svg, .link-arrow:hover svg { transform: translate(3px, -3p
 .prose td:first-child { font-weight: 500; color: var(--ink); white-space: nowrap; }
 .prose .mermaid-wrap { max-width: 100%; margin: 2em 0; padding: 24px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .prose .mermaid-wrap .mermaid { min-width: 560px; display: flex; justify-content: center; }
+.prose .mermaid-pending { padding: 28px 16px; text-align: center; font-size: .86rem; color: var(--muted); letter-spacing: .02em; }
 .prose .mermaid-cap { margin-top: 10px; text-align: center; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+
+/* 温和阅读页骨架屏 */
+.skel-stack { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.skel-bar {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(24, 22, 18, .05) 0%, rgba(24, 22, 18, .09) 50%, rgba(24, 22, 18, .05) 100%);
+  background-size: 200% 100%;
+  animation: skelPulse 1.6s ease-in-out infinite;
+}
+.skel-title { height: 36px; width: 68%; max-width: 520px; border-radius: 10px; }
+.skel-stack .skel-bar:nth-child(1) { width: 96%; }
+.skel-stack .skel-bar:nth-child(2) { width: 88%; }
+.skel-stack .skel-bar:nth-child(3) { width: 92%; }
+.skel-stack .skel-bar:nth-child(4) { width: 62%; }
+@keyframes skelPulse {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
 
 .author-card { display: flex; align-items: center; gap: 18px; max-width: 700px; margin-top: 64px; padding: 22px 24px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
 .author-card .avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none; }

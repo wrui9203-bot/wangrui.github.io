@@ -53,12 +53,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         <a href="./notes.html" id="crumb-section">研究</a>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        <span id="crumb-title">加载中…</span>
+        <span id="crumb-title">正文</span>
       </nav>
 
       <header class="page-head article-head reveal is-in">
         <div class="tags" id="article-tags"></div>
-        <h1 class="page-title" id="article-title">正在加载文章…</h1>
+        <h1 class="page-title" id="article-title"><span class="skel-bar skel-title" aria-label="内容准备中"></span></h1>
         <div class="page-meta" id="article-meta"></div>
       </header>
 
@@ -70,7 +70,12 @@
 
         <div>
           <article class="prose" id="article-body">
-            <p style="color:var(--muted);">正在从 Markdown 读取正文…</p>
+            <div class="skel-stack" aria-hidden="true">
+              <span class="skel-bar"></span>
+              <span class="skel-bar"></span>
+              <span class="skel-bar"></span>
+              <span class="skel-bar"></span>
+            </div>
           </article>
 
           <div class="author-card reveal is-in">
@@ -101,188 +106,233 @@
   </div>
 
   <script src="./main.js"></script>
-  <script type="module">
-    import { marked } from 'https://cdn.jsdelivr.net/npm/marked@12/lib/marked.esm.js';
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  <script src="./vendor/marked.min.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const type = params.get('type') === 'essays' ? 'essays' : 'notes';
+      const id = params.get('id');
 
-    const params = new URLSearchParams(window.location.search);
-    const type = params.get('type') === 'essays' ? 'essays' : 'notes';
-    const id = params.get('id');
+      const sectionLabel = type === 'essays' ? '随笔' : '研究';
+      const sectionHref = type === 'essays' ? './essays.html' : './notes.html';
 
-    const sectionLabel = type === 'essays' ? '随笔' : '研究';
-    const sectionHref = type === 'essays' ? './essays.html' : './notes.html';
+      document.querySelectorAll('[data-nav-type]').forEach((a) => {
+        a.classList.toggle('is-active', a.getAttribute('data-nav-type') === type);
+      });
+      const crumbSec = document.getElementById('crumb-section');
+      crumbSec.textContent = sectionLabel;
+      crumbSec.setAttribute('href', sectionHref);
+      const backBtn = document.getElementById('back-list-btn');
+      backBtn.textContent = `返回${sectionLabel}列表`;
+      backBtn.setAttribute('href', sectionHref);
 
-    document.querySelectorAll('[data-nav-type]').forEach((a) => {
-      a.classList.toggle('is-active', a.getAttribute('data-nav-type') === type);
-    });
-    const crumbSec = document.getElementById('crumb-section');
-    crumbSec.textContent = sectionLabel;
-    crumbSec.setAttribute('href', sectionHref);
-    const backBtn = document.getElementById('back-list-btn');
-    backBtn.textContent = `返回${sectionLabel}列表`;
-    backBtn.setAttribute('href', sectionHref);
+      const bodyEl = document.getElementById('article-body');
+      const titleEl = document.getElementById('article-title');
+      const crumbTitleEl = document.getElementById('crumb-title');
+      const tagsEl = document.getElementById('article-tags');
+      const metaEl = document.getElementById('article-meta');
+      const tocEl = document.getElementById('article-toc');
+      const footLabel = document.getElementById('foot-label');
 
-    const bodyEl = document.getElementById('article-body');
-    const titleEl = document.getElementById('article-title');
-    const crumbTitleEl = document.getElementById('crumb-title');
-    const tagsEl = document.getElementById('article-tags');
-    const metaEl = document.getElementById('article-meta');
-    const tocEl = document.getElementById('article-toc');
-    const footLabel = document.getElementById('foot-label');
+      let mermaidPromise = null;
+      let mermaidReady = false;
 
-    function isRelativeUrl(u) {
-      return u && !/^(https?:|mailto:|#|\/|data:)/i.test(u);
-    }
+      function isRelativeUrl(u) {
+        return u && !/^(https?:|mailto:|#|\/|data:)/i.test(u);
+      }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
 
-    async function loadArticle() {
-      try {
-        const res = await fetch('./content/index.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error(`manifest HTTP ${res.status}`);
-        const manifest = await res.json();
-        const list = manifest[type] || [];
-        const meta = id ? list.find((item) => item.id === id) : list[0];
-
-        if (!meta) {
-          titleEl.textContent = '未找到这篇文章';
-          crumbTitleEl.textContent = '未找到';
-          bodyEl.innerHTML = `<p>该内容可能已撤下或路径有误，请返回 <a href="${sectionHref}">${sectionLabel}列表</a>。</p>`;
-          return;
-        }
-
-        document.title = `${meta.title} | 王瑞`;
-        titleEl.textContent = meta.title;
-        crumbTitleEl.textContent = meta.title.length > 20 ? meta.title.slice(0, 20) + '…' : meta.title;
-        footLabel.textContent = `${sectionLabel} · ${meta.title}`;
-
-        const pinBadge = meta.pinned ? '<span class="pin-badge">置顶</span>' : '';
-        const tagsHtml = (meta.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('');
-        tagsEl.innerHTML = pinBadge + tagsHtml;
-
-        const parts = ['<span>王瑞</span>'];
-        if (meta.date) parts.push(`<span class="sep" aria-hidden="true"></span><span class="mono">${escapeHtml(meta.date.replace(/-/g, '.'))}</span>`);
-        if (meta.readTime) parts.push(`<span class="sep" aria-hidden="true"></span><span>${escapeHtml(meta.readTime)}</span>`);
-        metaEl.innerHTML = parts.join('');
-
-        const mdRes = await fetch(`./${meta.path}`, { cache: 'no-store' });
-        if (!mdRes.ok) throw new Error(`markdown HTTP ${mdRes.status}`);
-        const mdText = await mdRes.text();
-
-        const baseDir = './' + meta.path.replace(/[^/]+$/, '');
-
-        marked.setOptions({ gfm: true, breaks: false });
-        bodyEl.innerHTML = marked.parse(mdText);
-
-        // 移除正文中与页头重复的第一个 H1
-        const firstH1 = bodyEl.querySelector('h1');
-        if (firstH1) firstH1.remove();
-
-        // 修正相对图片路径并包装为 figure + figcaption（竖图自动居中限宽）
-        bodyEl.querySelectorAll('img').forEach((img) => {
-          const rawSrc = img.getAttribute('src');
-          if (isRelativeUrl(rawSrc)) {
-            img.setAttribute('src', baseDir + rawSrc);
-          }
-          const applyOrientation = (el) => {
-            if (el.naturalWidth && el.naturalHeight && el.naturalHeight > el.naturalWidth * 1.15) {
-              el.classList.add('is-portrait');
-            }
+      function loadMermaid() {
+        if (window.mermaid) return Promise.resolve(window.mermaid);
+        if (mermaidPromise) return mermaidPromise;
+        mermaidPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = './vendor/mermaid.min.js';
+          s.async = true;
+          s.onload = () => {
+            if (window.mermaid) resolve(window.mermaid);
+            else reject(new Error('mermaid global missing'));
           };
-          const parent = img.parentElement;
-          if (parent && parent.tagName === 'P' && parent.childNodes.length === 1) {
-            const fig = document.createElement('figure');
-            const clone = img.cloneNode(true);
-            fig.appendChild(clone);
-            if (img.alt) {
-              const cap = document.createElement('figcaption');
-              cap.textContent = img.alt;
-              fig.appendChild(cap);
-            }
-            parent.replaceWith(fig);
-            if (clone.complete) applyOrientation(clone);
-            else clone.addEventListener('load', () => applyOrientation(clone), { once: true });
-          } else {
-            if (img.complete) applyOrientation(img);
-            else img.addEventListener('load', () => applyOrientation(img), { once: true });
-          }
+          s.onerror = () => reject(new Error('failed to load vendor/mermaid.min.js'));
+          document.head.appendChild(s);
         });
+        return mermaidPromise;
+      }
 
-        // 修正相对链接路径，外部链接新标签打开
-        bodyEl.querySelectorAll('a').forEach((a) => {
-          const rawHref = a.getAttribute('href');
-          if (isRelativeUrl(rawHref)) {
-            a.setAttribute('href', baseDir + rawHref);
-          } else if (rawHref && /^https?:/i.test(rawHref)) {
-            a.setAttribute('target', '_blank');
-            a.setAttribute('rel', 'noopener');
+      async function renderMermaidDiagrams(items) {
+        try {
+          const mermaid = await loadMermaid();
+          if (!mermaidReady) {
+            mermaid.initialize({
+              startOnLoad: false,
+              theme: 'base',
+              themeVariables: {
+                background: '#FCFBF8',
+                actorBkg: '#F4F1EA',
+                actorBorder: '#D99B16',
+                actorTextColor: '#181612',
+                actorLineColor: '#8C8479',
+                signalColor: '#585249',
+                signalTextColor: '#181612',
+                labelBoxBkgColor: '#FBF6E8',
+                labelBoxBorderColor: '#D99B16',
+                labelTextColor: '#181612',
+                noteBkgColor: '#F7F4EC',
+                noteBorderColor: '#D99B16',
+                noteTextColor: '#585249',
+                loopTextColor: '#585249',
+                activationBorderColor: '#D99B16',
+                activationBkgColor: '#FBF6E8'
+              }
+            });
+            mermaidReady = true;
           }
-        });
-
-        // 生成左侧吸顶目录 (h2 / h3)
-        const headings = Array.from(bodyEl.querySelectorAll('h2, h3'));
-        tocEl.innerHTML = headings.map((h, i) => {
-          if (!h.id) h.id = `sec-${i + 1}`;
-          const cls = h.tagName === 'H3' ? ' class="lv3"' : '';
-          return `<li${cls}><a href="#${h.id}"${i === 0 ? ' class="is-active"' : ''}>${escapeHtml(h.textContent)}</a></li>`;
-        }).join('');
-        if (typeof window.initTocSpy === 'function') window.initTocSpy();
-
-        // 渲染 Mermaid 代码块（剥离 YAML frontmatter 以统一使用画廊主题配色）
-        const mermaidBlocks = Array.from(bodyEl.querySelectorAll('pre > code.language-mermaid'));
-        if (mermaidBlocks.length > 0) {
-          mermaid.initialize({
-            startOnLoad: false,
-            theme: 'base',
-            themeVariables: {
-              background: '#FCFBF8',
-              actorBkg: '#F4F1EA',
-              actorBorder: '#D99B16',
-              actorTextColor: '#181612',
-              actorLineColor: '#8C8479',
-              signalColor: '#585249',
-              signalTextColor: '#181612',
-              labelBoxBkgColor: '#FBF6E8',
-              labelBoxBorderColor: '#D99B16',
-              labelTextColor: '#181612',
-              noteBkgColor: '#F7F4EC',
-              noteBorderColor: '#D99B16',
-              noteTextColor: '#585249',
-              loopTextColor: '#585249',
-              activationBorderColor: '#D99B16',
-              activationBkgColor: '#FBF6E8'
-            }
-          });
 
           const nodes = [];
-          mermaidBlocks.forEach((code) => {
-            const raw = code.textContent.replace(/^\s*---[\s\S]*?---\s*/, '').trim();
-            const wrap = document.createElement('div');
-            wrap.className = 'mermaid-wrap';
+          items.forEach(({ wrap, raw }) => {
             const pre = document.createElement('pre');
             pre.className = 'mermaid';
             pre.textContent = raw;
+            wrap.innerHTML = '';
             wrap.appendChild(pre);
-            code.parentElement.replaceWith(wrap);
             nodes.push(pre);
           });
           await mermaid.run({ nodes });
+        } catch (err) {
+          console.error(err);
+          items.forEach(({ wrap }) => {
+            wrap.innerHTML = '<div class="mermaid-pending">架构图暂未能绘制</div>';
+          });
         }
-
-        if (typeof window.initReveals === 'function') window.initReveals();
-      } catch (err) {
-        console.error(err);
-        titleEl.textContent = '文章加载失败';
-        bodyEl.innerHTML = `<p>读取 Markdown 时出现错误，请确认通过 HTTP 服务访问本页（而非直接双击本地 HTML 文件）。<a href="${sectionHref}">返回${sectionLabel}列表</a></p>`;
       }
-    }
 
-    loadArticle();
+      async function loadArticle() {
+        try {
+          const res = await fetch('./content/index.json', { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`manifest HTTP ${res.status}`);
+          const manifest = await res.json();
+          const list = manifest[type] || [];
+          const meta = id ? list.find((item) => item.id === id) : list[0];
+
+          if (!meta) {
+            titleEl.textContent = '未找到这篇文章';
+            crumbTitleEl.textContent = '未找到';
+            bodyEl.innerHTML = `<p>该内容可能已撤下或路径有误，请返回 <a href="${sectionHref}">${sectionLabel}列表</a>。</p>`;
+            return;
+          }
+
+          document.title = `${meta.title} | 王瑞`;
+          titleEl.textContent = meta.title;
+          crumbTitleEl.textContent = meta.title.length > 20 ? meta.title.slice(0, 20) + '…' : meta.title;
+          footLabel.textContent = `${sectionLabel} · ${meta.title}`;
+
+          const pinBadge = meta.pinned ? '<span class="pin-badge">置顶</span>' : '';
+          const tagsHtml = (meta.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+          tagsEl.innerHTML = pinBadge + tagsHtml;
+
+          const parts = ['<span>王瑞</span>'];
+          if (meta.date) parts.push(`<span class="sep" aria-hidden="true"></span><span class="mono">${escapeHtml(meta.date.replace(/-/g, '.'))}</span>`);
+          if (meta.readTime) parts.push(`<span class="sep" aria-hidden="true"></span><span>${escapeHtml(meta.readTime)}</span>`);
+          metaEl.innerHTML = parts.join('');
+
+          const mdRes = await fetch(`./${meta.path}`, { cache: 'no-cache' });
+          if (!mdRes.ok) throw new Error(`content HTTP ${mdRes.status}`);
+          const mdText = await mdRes.text();
+
+          const baseDir = './' + meta.path.replace(/[^/]+$/, '');
+
+          if (!window.marked || typeof window.marked.parse !== 'function') {
+            throw new Error('marked parser unavailable');
+          }
+          window.marked.setOptions({ gfm: true, breaks: false });
+          bodyEl.innerHTML = window.marked.parse(mdText);
+
+          // 移除正文中与页头重复的第一个 H1
+          const firstH1 = bodyEl.querySelector('h1');
+          if (firstH1) firstH1.remove();
+
+          // 修正相对图片路径并包装为 figure + figcaption（竖图自动居中限宽）
+          bodyEl.querySelectorAll('img').forEach((img) => {
+            const rawSrc = img.getAttribute('src');
+            if (isRelativeUrl(rawSrc)) {
+              img.setAttribute('src', baseDir + rawSrc);
+            }
+            const applyOrientation = (el) => {
+              if (el.naturalWidth && el.naturalHeight && el.naturalHeight > el.naturalWidth * 1.15) {
+                el.classList.add('is-portrait');
+              }
+            };
+            const parent = img.parentElement;
+            if (parent && parent.tagName === 'P' && parent.childNodes.length === 1) {
+              const fig = document.createElement('figure');
+              const clone = img.cloneNode(true);
+              fig.appendChild(clone);
+              if (img.alt) {
+                const cap = document.createElement('figcaption');
+                cap.textContent = img.alt;
+                fig.appendChild(cap);
+              }
+              parent.replaceWith(fig);
+              if (clone.complete) applyOrientation(clone);
+              else clone.addEventListener('load', () => applyOrientation(clone), { once: true });
+            } else {
+              if (img.complete) applyOrientation(img);
+              else img.addEventListener('load', () => applyOrientation(img), { once: true });
+            }
+          });
+
+          // 修正相对链接路径，外部链接新标签打开
+          bodyEl.querySelectorAll('a').forEach((a) => {
+            const rawHref = a.getAttribute('href');
+            if (isRelativeUrl(rawHref)) {
+              a.setAttribute('href', baseDir + rawHref);
+            } else if (rawHref && /^https?:/i.test(rawHref)) {
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener');
+            }
+          });
+
+          // 生成左侧吸顶目录 (h2 / h3)
+          const headings = Array.from(bodyEl.querySelectorAll('h2, h3'));
+          tocEl.innerHTML = headings.map((h, i) => {
+            if (!h.id) h.id = `sec-${i + 1}`;
+            const cls = h.tagName === 'H3' ? ' class="lv3"' : '';
+            return `<li${cls}><a href="#${h.id}"${i === 0 ? ' class="is-active"' : ''}>${escapeHtml(h.textContent)}</a></li>`;
+          }).join('');
+          if (typeof window.initTocSpy === 'function') window.initTocSpy();
+
+          // 先占位架构图，正文立刻可见；仅在存在图表时异步懒加载 Mermaid
+          const mermaidBlocks = Array.from(bodyEl.querySelectorAll('pre > code.language-mermaid'));
+          const mermaidItems = mermaidBlocks.map((code) => {
+            const raw = code.textContent.replace(/^\s*---[\s\S]*?---\s*/, '').trim();
+            const wrap = document.createElement('div');
+            wrap.className = 'mermaid-wrap';
+            wrap.innerHTML = '<div class="mermaid-pending">架构图绘制中…</div>';
+            code.parentElement.replaceWith(wrap);
+            return { wrap, raw };
+          });
+
+          if (typeof window.initReveals === 'function') window.initReveals();
+
+          if (mermaidItems.length > 0) {
+            renderMermaidDiagrams(mermaidItems);
+          }
+        } catch (err) {
+          console.error(err);
+          titleEl.textContent = '内容暂时未能加载';
+          crumbTitleEl.textContent = '正文';
+          bodyEl.innerHTML = `<p>内容暂时未能加载，请刷新页面重试。<a href="${sectionHref}">返回${sectionLabel}列表</a></p>`;
+        }
+      }
+
+      loadArticle();
+    })();
   </script>
 </body>
 </html>
