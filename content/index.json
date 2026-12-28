@@ -1,6 +1,19 @@
 {
   "notes": [
     {
+      "id": "doubao",
+      "title": "拆解豆包：主动砍掉“拟人智能体”之后，它为什么仍是 AI 陪伴最大的隐性对手？",
+      "homeTitle": "拆解豆包：\n为什么它仍是最大隐性对手",
+      "date": "2026-12-28",
+      "readTime": "约 8 分钟阅读",
+      "tags": ["竞品拆解", "AI 陪伴", "语音交互"],
+      "summary": "从 614 万+ App Store 评分与 2026-07-15 主动下线自建智能体切入，拆解豆包靠端到端真人语音与全场景免费入口吃掉轻倾诉的底牌，结合 CHI 2026 与 MIT×OpenAI 实证讨论其“覆盖广却保守浅层”的结构缺口与 4 条深度陪伴机制。",
+      "cover": "content/notes/doubao/screenshots/doubao_official_cover.jpg",
+      "path": "content/notes/doubao/index.md",
+      "pinned": false,
+      "featuredOnHome": false
+    },
+    {
       "id": "xingye",
       "title": "拆解星野：它不是 AI 聊天软件，而是一款大模型驱动的“类 Galgame”",
       "homeTitle": "拆解星野：\n大模型驱动的“类 Galgame”",
